@@ -369,6 +369,30 @@ button:focus-visible {
   background-color: var(--border);
 }
 
+.stats-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.daily-status-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  background-color: var(--pill-neutral-bg);
+  color: var(--pill-neutral-ink);
+  white-space: nowrap;
+}
+
+.daily-status-pill.is-done {
+  background-color: var(--pill-positive-bg);
+  color: var(--pill-positive-ink);
+}
+
 /* Quiz Card */
 .quiz-card {
   position: relative;
@@ -892,6 +916,31 @@ button:focus-visible {
   font-weight: 500;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
+}
+
+.daily-streak-banner {
+  padding: 12px 14px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border);
+  background-color: var(--ground);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.daily-streak-banner[hidden] {
+  display: none;
+}
+
+.daily-streak-banner.is-extended {
+  background-color: var(--pill-positive-bg);
+  border-color: var(--positive);
+  color: var(--pill-positive-ink);
+  animation: option-pop 0.34s var(--ease-spring) both;
 }
 
 .round-complete-actions {

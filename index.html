@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/app.css?v=5">
 </head>
 <body>
   <div class="app-shell">
@@ -77,6 +77,11 @@
       <section class="stats-strip" aria-label="Session statistics">
         <div class="stats-group">
           <div class="stat-item">
+            <span class="stat-label">Daily</span>
+            <span id="stat-daily" class="stat-value">0d</span>
+          </div>
+          <div class="stat-divider" aria-hidden="true"></div>
+          <div class="stat-item">
             <span class="stat-label">Best</span>
             <span id="stat-best" class="stat-value">0</span>
           </div>
@@ -91,7 +96,10 @@
             <span id="stat-solved" class="stat-value">0</span>
           </div>
         </div>
-        <button type="button" id="reset-stats-btn" class="btn-ghost" hidden>Reset</button>
+        <div class="stats-actions">
+          <span id="daily-status-pill" class="daily-status-pill">1 round today</span>
+          <button type="button" id="reset-stats-btn" class="btn-ghost" hidden>Reset</button>
+        </div>
       </section>
 
       <section id="quiz-card" class="quiz-card" aria-live="polite">
@@ -128,6 +136,8 @@
               <span id="round-summary-streak" class="round-summary-value">0</span>
             </div>
           </div>
+
+          <div id="daily-streak-banner" class="daily-streak-banner" hidden></div>
 
           <div class="round-complete-actions">
             <button type="button" id="start-next-round-btn" class="btn-primary">Start Next Round</button>
@@ -177,6 +187,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/app.js?v=5"></script>
 </body>
 </html>

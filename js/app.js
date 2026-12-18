@@ -13,6 +13,8 @@ const state = {
   requestSeq: 0,
   streak: 0,
   bestStreak: 0,
+  dailyStreak: 0,
+  lastCompletedDate: null,
   xp: 0,
   solved: 0,
   correct: 0,
@@ -29,6 +31,8 @@ const els = {
   soundToggleBtn: document.getElementById('sound-toggle-btn'),
   lessonStreak: document.getElementById('lesson-streak'),
   lessonXp: document.getElementById('lesson-xp'),
+  statDaily: document.getElementById('stat-daily'),
+  dailyStatusPill: document.getElementById('daily-status-pill'),
   statBest: document.getElementById('stat-best'),
   statAccuracy: document.getElementById('stat-accuracy'),
   statSolved: document.getElementById('stat-solved'),
@@ -37,6 +41,7 @@ const els = {
   quizBody: document.getElementById('quiz-body'),
   roundCompleteCard: document.getElementById('round-complete-card'),
   roundCompleteHeader: document.getElementById('round-complete-header'),
+  dailyStreakBanner: document.getElementById('daily-streak-banner'),
   roundSummaryAccuracy: document.getElementById('round-summary-accuracy'),
   roundSummaryXp: document.getElementById('round-summary-xp'),
   roundSummaryStreak: document.getElementById('round-summary-streak'),
@@ -119,6 +124,19 @@ function playRoundCompleteArpeggio() {
 }
 
 /* Persistence */
+function getLocalDateStr(date = new Date()) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function getYesterdayStr() {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return getLocalDateStr(d);
+}
+
 function loadStats() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -126,9 +144,16 @@ function loadStats() {
       const parsed = JSON.parse(raw);
       if (typeof parsed.streak === 'number') state.streak = parsed.streak;
       if (typeof parsed.bestStreak === 'number') state.bestStreak = parsed.bestStreak;
+      if (typeof parsed.dailyStreak === 'number') state.dailyStreak = parsed.dailyStreak;
+      if (typeof parsed.lastCompletedDate === 'string') state.lastCompletedDate = parsed.lastCompletedDate;
       if (typeof parsed.xp === 'number') state.xp = parsed.xp;
       if (typeof parsed.solved === 'number') state.solved = parsed.solved;
       if (typeof parsed.correct === 'number') state.correct = parsed.correct;
+    }
+    const today = getLocalDateStr();
+    const yesterday = getYesterdayStr();
+    if (state.lastCompletedDate !== today && state.lastCompletedDate !== yesterday) {
+      state.dailyStreak = 0;
     }
     const soundRaw = localStorage.getItem(SOUND_KEY);
     if (soundRaw !== null) {
@@ -146,6 +171,8 @@ function saveStats() {
       JSON.stringify({
         streak: state.streak,
         bestStreak: state.bestStreak,
+        dailyStreak: state.dailyStreak,
+        lastCompletedDate: state.lastCompletedDate,
         xp: state.xp,
         solved: state.solved,
         correct: state.correct,
@@ -154,6 +181,22 @@ function saveStats() {
   } catch {
     // Ignore storage errors
   }
+}
+
+function recordDailyRoundCompletion() {
+  const today = getLocalDateStr();
+  if (state.lastCompletedDate === today) {
+    return false;
+  }
+  const yesterday = getYesterdayStr();
+  if (state.lastCompletedDate === yesterday) {
+    state.dailyStreak += 1;
+  } else {
+    state.dailyStreak = 1;
+  }
+  state.lastCompletedDate = today;
+  saveStats();
+  return true;
 }
 
 function saveSoundPref() {
@@ -232,15 +275,20 @@ function renderSoundButton() {
 
 function renderStats(popFields = {}) {
   const accuracy = state.solved > 0 ? Math.round((state.correct / state.solved) * 100) : 0;
+  const doneToday = state.lastCompletedDate === getLocalDateStr();
   els.lessonStreak.textContent = String(state.streak);
   els.lessonXp.textContent = String(state.xp);
+  els.statDaily.textContent = `${state.dailyStreak}d`;
+  els.dailyStatusPill.textContent = doneToday ? 'Done today' : '1 round today';
+  els.dailyStatusPill.classList.toggle('is-done', doneToday);
   els.statBest.textContent = String(state.bestStreak);
   els.statAccuracy.textContent = `${accuracy}%`;
   els.statSolved.textContent = String(state.solved);
-  els.resetStatsBtn.hidden = state.solved === 0;
+  els.resetStatsBtn.hidden = state.solved === 0 && state.dailyStreak === 0;
 
   if (popFields.streak) triggerPop(els.lessonStreak);
   if (popFields.xp) triggerPop(els.lessonXp);
+  if (popFields.daily) triggerPop(els.statDaily);
   if (popFields.best) triggerPop(els.statBest);
   if (popFields.solved) triggerPop(els.statSolved);
 
@@ -551,6 +599,18 @@ function showRoundComplete() {
   els.quizBody.hidden = true;
   els.roundCompleteCard.hidden = false;
 
+  const extendedDaily = recordDailyRoundCompletion();
+  renderStats({ daily: extendedDaily });
+
+  if (els.dailyStreakBanner) {
+    const dayLabel = state.dailyStreak === 1 ? '1 day' : `${state.dailyStreak} days`;
+    els.dailyStreakBanner.innerHTML = extendedDaily
+      ? `<span>Daily streak extended</span><strong>${dayLabel}</strong>`
+      : `<span>Daily goal complete</span><strong>${dayLabel}</strong>`;
+    els.dailyStreakBanner.classList.toggle('is-extended', extendedDaily);
+    els.dailyStreakBanner.hidden = false;
+  }
+
   const roundAcc = Math.round((state.roundCorrect / ROUND_SIZE) * 100);
   animateCounter(els.roundSummaryAccuracy, roundAcc, '', '%');
   animateCounter(els.roundSummaryXp, state.roundXp, '+', '');
@@ -701,6 +761,8 @@ function initEvents() {
   els.resetStatsBtn.addEventListener('click', () => {
     state.streak = 0;
     state.bestStreak = 0;
+    state.dailyStreak = 0;
+    state.lastCompletedDate = null;
     state.xp = 0;
     state.solved = 0;
     state.correct = 0;
