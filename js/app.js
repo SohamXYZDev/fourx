@@ -12,6 +12,7 @@ const state = {
   loading: false,
   requestSeq: 0,
   streak: 0,
+  bestStreak: 0,
   xp: 0,
   solved: 0,
   correct: 0,
@@ -26,14 +27,16 @@ const state = {
 const els = {
   modeTabs: Array.from(document.querySelectorAll('.mode-tab')),
   soundToggleBtn: document.getElementById('sound-toggle-btn'),
-  statStreak: document.getElementById('stat-streak'),
-  statXp: document.getElementById('stat-xp'),
+  lessonStreak: document.getElementById('lesson-streak'),
+  lessonXp: document.getElementById('lesson-xp'),
+  statBest: document.getElementById('stat-best'),
   statAccuracy: document.getElementById('stat-accuracy'),
   statSolved: document.getElementById('stat-solved'),
   resetStatsBtn: document.getElementById('reset-stats-btn'),
   quizCard: document.getElementById('quiz-card'),
   quizBody: document.getElementById('quiz-body'),
   roundCompleteCard: document.getElementById('round-complete-card'),
+  roundCompleteHeader: document.getElementById('round-complete-header'),
   roundSummaryAccuracy: document.getElementById('round-summary-accuracy'),
   roundSummaryXp: document.getElementById('round-summary-xp'),
   roundSummaryStreak: document.getElementById('round-summary-streak'),
@@ -46,7 +49,7 @@ const els = {
   subject: document.getElementById('question-subject'),
   prompt: document.getElementById('question-prompt'),
   optionsGrid: document.getElementById('options-grid'),
-  feedbackBar: document.getElementById('feedback-bar'),
+  feedbackSheet: document.getElementById('feedback-sheet'),
   feedbackIcon: document.getElementById('feedback-icon'),
   feedbackPill: document.getElementById('feedback-pill'),
   feedbackMultiplier: document.getElementById('feedback-multiplier'),
@@ -122,6 +125,7 @@ function loadStats() {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (typeof parsed.streak === 'number') state.streak = parsed.streak;
+      if (typeof parsed.bestStreak === 'number') state.bestStreak = parsed.bestStreak;
       if (typeof parsed.xp === 'number') state.xp = parsed.xp;
       if (typeof parsed.solved === 'number') state.solved = parsed.solved;
       if (typeof parsed.correct === 'number') state.correct = parsed.correct;
@@ -141,6 +145,7 @@ function saveStats() {
       STORAGE_KEY,
       JSON.stringify({
         streak: state.streak,
+        bestStreak: state.bestStreak,
         xp: state.xp,
         solved: state.solved,
         correct: state.correct,
@@ -166,6 +171,60 @@ function triggerPop(el) {
   el.classList.add('is-popping');
 }
 
+function spawnXpFloat(targetBtn, text) {
+  if (!targetBtn) return;
+  const tag = document.createElement('span');
+  tag.className = 'xp-float';
+  tag.textContent = text;
+  targetBtn.appendChild(tag);
+  setTimeout(() => tag.remove(), 700);
+}
+
+function spawnParticleBurst(targetEl) {
+  if (!targetEl) return;
+  const rect = targetEl.getBoundingClientRect();
+  const burst = document.createElement('div');
+  burst.className = 'particle-burst';
+  burst.style.left = `${rect.left + rect.width / 2}px`;
+  burst.style.top = `${rect.top + rect.height / 2}px`;
+
+  const palette = ['#1d5fbf', '#2e7d32', '#0a0a0a', '#1d5fbf'];
+  for (let i = 0; i < 8; i += 1) {
+    const angle = (Math.PI * 2 * i) / 8;
+    const dist = 24 + (i % 2) * 10;
+    const dot = document.createElement('span');
+    dot.className = 'particle-dot';
+    dot.style.backgroundColor = palette[i % palette.length];
+    dot.style.setProperty('--tx', `${Math.round(Math.cos(angle) * dist)}px`);
+    dot.style.setProperty('--ty', `${Math.round(Math.sin(angle) * dist)}px`);
+    burst.appendChild(dot);
+  }
+
+  document.body.appendChild(burst);
+  setTimeout(() => burst.remove(), 520);
+}
+
+function animateCounter(el, targetValue, prefix = '', suffix = '', duration = 480) {
+  if (!el) return;
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReduced || targetValue === 0) {
+    el.textContent = `${prefix}${targetValue}${suffix}`;
+    return;
+  }
+
+  const start = performance.now();
+  function tick(now) {
+    const t = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - t, 3);
+    const val = Math.round(targetValue * eased);
+    el.textContent = `${prefix}${val}${suffix}`;
+    if (t < 1) {
+      requestAnimationFrame(tick);
+    }
+  }
+  requestAnimationFrame(tick);
+}
+
 function renderSoundButton() {
   els.soundToggleBtn.textContent = state.soundEnabled ? 'Sound: On' : 'Sound: Off';
   els.soundToggleBtn.setAttribute('aria-pressed', state.soundEnabled ? 'true' : 'false');
@@ -173,18 +232,20 @@ function renderSoundButton() {
 
 function renderStats(popFields = {}) {
   const accuracy = state.solved > 0 ? Math.round((state.correct / state.solved) * 100) : 0;
-  els.statStreak.textContent = String(state.streak);
-  els.statXp.textContent = String(state.xp);
+  els.lessonStreak.textContent = String(state.streak);
+  els.lessonXp.textContent = String(state.xp);
+  els.statBest.textContent = String(state.bestStreak);
   els.statAccuracy.textContent = `${accuracy}%`;
   els.statSolved.textContent = String(state.solved);
   els.resetStatsBtn.hidden = state.solved === 0;
 
-  if (popFields.streak) triggerPop(els.statStreak);
-  if (popFields.xp) triggerPop(els.statXp);
+  if (popFields.streak) triggerPop(els.lessonStreak);
+  if (popFields.xp) triggerPop(els.lessonXp);
+  if (popFields.best) triggerPop(els.statBest);
   if (popFields.solved) triggerPop(els.statSolved);
 
   if (state.streak >= 2) {
-    els.comboBadge.textContent = `${state.streak}x Combo`;
+    els.comboBadge.textContent = `${state.streak}x`;
     els.comboBadge.hidden = false;
   } else {
     els.comboBadge.hidden = true;
@@ -220,9 +281,9 @@ function formatMultiplier(mult) {
 
 function createFeedbackSvg(isCorrect) {
   if (isCorrect) {
-    return `<svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="7.5" stroke="currentColor" stroke-width="1.5"/><path d="M5.75 9.25L7.85 11.35L12.25 6.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    return `<svg width="16" height="16" viewBox="0 0 18 18" fill="none"><path class="feedback-svg-stroke" d="M4.25 9.5L7.5 12.75L13.75 5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   }
-  return `<svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="7.5" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 6.5L11.5 11.5M11.5 6.5L6.5 11.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+  return `<svg width="16" height="16" viewBox="0 0 18 18" fill="none"><path class="feedback-svg-stroke" d="M5 5L13 13M13 5L5 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
 }
 
 function renderSubject(question) {
@@ -240,8 +301,8 @@ function renderSubject(question) {
     img.src = sprite;
     img.alt = name;
     img.loading = 'eager';
-    img.width = 76;
-    img.height = 76;
+    img.width = 72;
+    img.height = 72;
     img.addEventListener('error', () => {
       artWrap.innerHTML = '';
       const fallback = document.createElement('span');
@@ -282,15 +343,30 @@ function renderSubject(question) {
   }
 }
 
-async function renderQuestion() {
+function hideFeedbackSheet() {
+  els.feedbackSheet.hidden = true;
+  els.feedbackSheet.classList.remove('is-positive', 'is-negative');
+}
+
+async function renderQuestion({ animateSlide = false } = {}) {
   const seq = ++state.requestSeq;
   state.loading = true;
   state.answered = false;
   els.quizBody.hidden = false;
   els.roundCompleteCard.hidden = true;
   els.nextBtn.disabled = true;
-  els.feedbackBar.hidden = true;
+  hideFeedbackSheet();
   els.quizCard.classList.remove('is-shaking');
+
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const exitPromise =
+    animateSlide && !prefersReduced
+      ? new Promise((resolve) => {
+          els.quizBody.classList.remove('is-entering');
+          els.quizBody.classList.add('is-exiting');
+          setTimeout(resolve, 160);
+        })
+      : Promise.resolve();
 
   if (!state.currentQuestion) {
     els.modeLabel.textContent = 'Loading';
@@ -299,10 +375,12 @@ async function renderQuestion() {
 
   let q;
   try {
-    q = await generateQuestion(state.mode);
+    const [questionResult] = await Promise.all([generateQuestion(state.mode), exitPromise]);
+    q = questionResult;
   } catch {
     if (seq !== state.requestSeq) return;
     state.loading = false;
+    els.quizBody.classList.remove('is-exiting');
     els.modeLabel.textContent = 'Error';
     els.prompt.textContent = 'Could not load question. Try again.';
     els.optionsGrid.innerHTML = '';
@@ -363,6 +441,13 @@ async function renderQuestion() {
     btn.addEventListener('click', () => handleSelect(idx));
     els.optionsGrid.appendChild(btn);
   });
+
+  els.quizBody.classList.remove('is-exiting');
+  if (animateSlide && !prefersReduced) {
+    els.quizBody.classList.remove('is-entering');
+    void els.quizBody.offsetWidth;
+    els.quizBody.classList.add('is-entering');
+  }
 }
 
 function handleSelect(selectedIdx) {
@@ -378,9 +463,14 @@ function handleSelect(selectedIdx) {
   state.roundCount += 1;
 
   let earnedXp = 0;
+  let newBest = false;
   if (isCorrect) {
     state.correct += 1;
     state.streak += 1;
+    if (state.streak > state.bestStreak) {
+      state.bestStreak = state.streak;
+      newBest = true;
+    }
     state.roundCorrect += 1;
     state.roundBestStreak = Math.max(state.roundBestStreak, state.streak);
     earnedXp = 10 + Math.min(state.streak - 1, 5) * 2;
@@ -396,6 +486,7 @@ function handleSelect(selectedIdx) {
   renderStats({
     streak: isCorrect,
     xp: isCorrect,
+    best: newBest,
     solved: true,
   });
   renderRoundProgress();
@@ -427,6 +518,15 @@ function handleSelect(selectedIdx) {
     }
   });
 
+  if (isCorrect) {
+    const selectedBtn = buttons[selectedIdx];
+    const xpLabel = state.streak >= 2 ? `+${earnedXp} XP · ${state.streak}x` : `+${earnedXp} XP`;
+    spawnXpFloat(selectedBtn, xpLabel);
+    if (state.streak >= 3) {
+      spawnParticleBurst(els.lessonStreak);
+    }
+  }
+
   els.feedbackIcon.innerHTML = createFeedbackSvg(isCorrect);
   els.feedbackIcon.className = `feedback-icon ${isCorrect ? 'is-positive' : 'is-negative'}`;
   els.feedbackPill.textContent = isCorrect ? 'Correct' : 'Incorrect';
@@ -440,18 +540,23 @@ function handleSelect(selectedIdx) {
   }
   els.feedbackExplanation.textContent = q.explanation;
   els.nextBtn.textContent = state.roundCount >= ROUND_SIZE ? 'View Summary' : 'Continue';
-  els.feedbackBar.hidden = false;
+
+  els.feedbackSheet.classList.remove('is-positive', 'is-negative');
+  els.feedbackSheet.classList.add(isCorrect ? 'is-positive' : 'is-negative');
+  els.feedbackSheet.hidden = false;
 }
 
 function showRoundComplete() {
+  hideFeedbackSheet();
   els.quizBody.hidden = true;
   els.roundCompleteCard.hidden = false;
 
   const roundAcc = Math.round((state.roundCorrect / ROUND_SIZE) * 100);
-  els.roundSummaryAccuracy.textContent = `${roundAcc}%`;
-  els.roundSummaryXp.textContent = `+${state.roundXp}`;
+  animateCounter(els.roundSummaryAccuracy, roundAcc, '', '%');
+  animateCounter(els.roundSummaryXp, state.roundXp, '+', '');
   els.roundSummaryStreak.textContent = String(state.roundBestStreak);
 
+  spawnParticleBurst(els.roundCompleteHeader);
   playRoundCompleteArpeggio();
 }
 
@@ -461,14 +566,14 @@ function startNextRound() {
   state.roundXp = 0;
   state.roundBestStreak = 0;
   renderRoundProgress();
-  renderQuestion();
+  renderQuestion({ animateSlide: true });
 }
 
 function advanceAfterQuestion() {
   if (state.roundCount >= ROUND_SIZE) {
     showRoundComplete();
   } else {
-    renderQuestion();
+    renderQuestion({ animateSlide: true });
   }
 }
 
@@ -479,7 +584,7 @@ function setMode(nextMode) {
     tab.classList.toggle('is-active', active);
     tab.setAttribute('aria-pressed', active ? 'true' : 'false');
   });
-  renderQuestion();
+  renderQuestion({ animateSlide: true });
 }
 
 function getEffectivenessDesc(multiplier) {
@@ -595,6 +700,7 @@ function initEvents() {
 
   els.resetStatsBtn.addEventListener('click', () => {
     state.streak = 0;
+    state.bestStreak = 0;
     state.xp = 0;
     state.solved = 0;
     state.correct = 0;

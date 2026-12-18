@@ -51,17 +51,34 @@
       </div>
     </header>
 
+    <div class="lesson-header-sticky">
+      <div class="lesson-header-inner">
+        <div class="lesson-stat">
+          <span class="lesson-stat-label">Streak</span>
+          <span id="lesson-streak" class="lesson-stat-value">0</span>
+        </div>
+
+        <div class="lesson-progress-wrap">
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" aria-label="Round progress">
+            <div id="round-progress-fill" class="progress-fill"></div>
+          </div>
+          <span id="round-progress-label" class="progress-label">0/10</span>
+        </div>
+
+        <div class="lesson-stat lesson-stat--right">
+          <span id="combo-badge" class="combo-badge" hidden></span>
+          <span class="lesson-stat-label">XP</span>
+          <span id="lesson-xp" class="lesson-stat-value">0</span>
+        </div>
+      </div>
+    </div>
+
     <main class="main-content">
       <section class="stats-strip" aria-label="Session statistics">
         <div class="stats-group">
           <div class="stat-item">
-            <span class="stat-label">Streak</span>
-            <span id="stat-streak" class="stat-value">0</span>
-          </div>
-          <div class="stat-divider" aria-hidden="true"></div>
-          <div class="stat-item">
-            <span class="stat-label">XP</span>
-            <span id="stat-xp" class="stat-value">0</span>
+            <span class="stat-label">Best</span>
+            <span id="stat-best" class="stat-value">0</span>
           </div>
           <div class="stat-divider" aria-hidden="true"></div>
           <div class="stat-item">
@@ -78,14 +95,6 @@
       </section>
 
       <section id="quiz-card" class="quiz-card" aria-live="polite">
-        <div class="round-progress-row">
-          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" aria-label="Round progress">
-            <div id="round-progress-fill" class="progress-fill"></div>
-          </div>
-          <span id="round-progress-label" class="progress-label">0/10</span>
-          <span id="combo-badge" class="combo-badge" hidden></span>
-        </div>
-
         <div id="quiz-body" class="quiz-body">
           <div class="card-meta">
             <span id="question-mode-label" class="mode-label">Loading</span>
@@ -97,21 +106,10 @@
           <h1 id="question-prompt" class="question-prompt">Preparing question...</h1>
 
           <div id="options-grid" class="options-grid" role="group" aria-label="Answer choices"></div>
-
-          <div id="feedback-bar" class="feedback-bar" hidden>
-            <div class="feedback-text">
-              <span id="feedback-icon" class="feedback-icon" aria-hidden="true"></span>
-              <span id="feedback-pill" class="feedback-pill"></span>
-              <span id="feedback-multiplier" class="feedback-multiplier"></span>
-              <span id="feedback-xp" class="feedback-xp" hidden></span>
-              <p id="feedback-explanation" class="feedback-explanation"></p>
-            </div>
-            <button type="button" id="next-question-btn" class="btn-primary">Continue</button>
-          </div>
         </div>
 
         <div id="round-complete-card" class="round-complete" hidden>
-          <div class="round-complete-header">
+          <div id="round-complete-header" class="round-complete-header">
             <h2 class="round-complete-title">Round Complete</h2>
             <p class="round-complete-subtitle">10 questions finished. Keep your streak going.</p>
           </div>
@@ -137,6 +135,23 @@
         </div>
       </section>
     </main>
+  </div>
+
+  <div id="feedback-sheet" class="feedback-sheet" role="status" aria-live="polite" hidden>
+    <div class="feedback-sheet-inner">
+      <div class="feedback-content">
+        <span id="feedback-icon" class="feedback-icon" aria-hidden="true"></span>
+        <div class="feedback-copy">
+          <div class="feedback-head">
+            <span id="feedback-pill" class="feedback-pill"></span>
+            <span id="feedback-multiplier" class="feedback-multiplier"></span>
+            <span id="feedback-xp" class="feedback-xp" hidden></span>
+          </div>
+          <p id="feedback-explanation" class="feedback-explanation"></p>
+        </div>
+      </div>
+      <button type="button" id="next-question-btn" class="btn-primary feedback-continue-btn">Continue</button>
+    </div>
   </div>
 
   <div id="chart-modal" class="modal-backdrop" hidden>

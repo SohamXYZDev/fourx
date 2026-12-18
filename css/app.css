@@ -72,11 +72,11 @@ button:focus-visible {
 .topbar-inner {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 12px 24px;
+  padding: 10px 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
   flex-wrap: wrap;
 }
 
@@ -103,8 +103,8 @@ button:focus-visible {
 }
 
 .mode-tab {
-  height: 32px;
-  padding: 0 12px;
+  height: 30px;
+  padding: 0 11px;
   border: 1px solid transparent;
   border-radius: var(--radius-control);
   background: transparent;
@@ -135,16 +135,118 @@ button:focus-visible {
   gap: 8px;
 }
 
+/* Sticky Lesson Header */
+.lesson-header-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background-color: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.lesson-header-inner {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.lesson-stat {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.lesson-stat--right {
+  justify-content: flex-end;
+}
+
+.lesson-stat-label {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.lesson-stat-value {
+  display: inline-block;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.lesson-stat-value.is-popping {
+  animation: stat-pop 0.28s var(--ease-spring);
+}
+
+.lesson-progress-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.progress-track {
+  flex: 1;
+  height: 10px;
+  background-color: var(--raised);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  width: 100%;
+  height: 100%;
+  background-color: var(--focus);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 0.38s var(--ease-spring);
+}
+
+.progress-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.combo-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 4px;
+  background-color: var(--pill-positive-bg);
+  color: var(--pill-positive-text);
+  border: 1px solid var(--positive);
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  animation: badge-pop 0.3s var(--ease-spring);
+}
+
+.combo-badge[hidden] {
+  display: none;
+}
+
 /* Tactile Duolingo-style Buttons */
 .btn-primary {
-  height: 38px;
-  padding: 0 18px;
+  height: 40px;
+  padding: 0 20px;
   border: 1px solid var(--accent);
   border-bottom: 3px solid var(--accent-lip);
   border-radius: var(--radius-control);
   background-color: var(--accent);
   color: #ffffff;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
   transition: opacity 0.12s ease, transform 0.1s ease;
@@ -167,14 +269,14 @@ button:focus-visible {
 }
 
 .btn-secondary {
-  height: 34px;
-  padding: 0 12px;
+  height: 32px;
+  padding: 0 11px;
   border: 1px solid var(--border);
   border-bottom: 3px solid var(--control);
   border-radius: var(--radius-control);
   background-color: var(--surface);
   color: var(--ink);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
   transition: transform 0.1s ease, border-color 0.12s ease, background-color 0.12s ease;
@@ -193,8 +295,8 @@ button:focus-visible {
 }
 
 .btn-ghost {
-  height: 28px;
-  padding: 0 10px;
+  height: 26px;
+  padding: 0 8px;
   border: 1px solid transparent;
   border-radius: var(--radius-control);
   background: transparent;
@@ -213,10 +315,10 @@ button:focus-visible {
 .main-content {
   max-width: 720px;
   margin: 0 auto;
-  padding: 24px 24px 48px;
+  padding: 16px 24px 128px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 /* Stats Strip */
@@ -224,7 +326,7 @@ button:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 16px;
+  padding: 9px 14px;
   background-color: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
@@ -233,25 +335,25 @@ button:focus-visible {
 .stats-group {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 16px;
   flex-wrap: wrap;
 }
 
 .stat-item {
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: 6px;
 }
 
 .stat-label {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--muted);
   font-weight: 400;
 }
 
 .stat-value {
   display: inline-block;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
@@ -263,82 +365,41 @@ button:focus-visible {
 
 .stat-divider {
   width: 1px;
-  height: 16px;
+  height: 14px;
   background-color: var(--border);
 }
 
 /* Quiz Card */
 .quiz-card {
+  position: relative;
   background-color: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
-  padding: 22px 24px 24px;
+  padding: 20px 24px 24px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
+  overflow: visible;
 }
 
 .quiz-card.is-shaking {
   animation: shake-x 0.34s ease;
 }
 
-/* Round Progress Row */
-.round-progress-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.progress-track {
-  flex: 1;
-  height: 8px;
-  background-color: var(--raised);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-.progress-fill {
-  width: 100%;
-  height: 100%;
-  background-color: var(--focus);
-  transform-origin: left center;
-  transform: scaleX(0);
-  transition: transform 0.36s var(--ease-spring);
-}
-
-.progress-label {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.combo-badge {
-  display: inline-flex;
-  align-items: center;
-  height: 22px;
-  padding: 0 8px;
-  border-radius: 4px;
-  background-color: var(--pill-positive-bg);
-  color: var(--pill-positive-text);
-  border: 1px solid var(--positive);
-  font-size: 12px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  animation: badge-pop 0.3s var(--ease-spring);
-}
-
-.combo-badge[hidden] {
-  display: none;
-}
-
 .quiz-body {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
+  transition: transform 0.16s var(--ease-out), opacity 0.16s ease;
+}
+
+.quiz-body.is-exiting {
+  opacity: 0;
+  transform: translateX(-24px);
+}
+
+.quiz-body.is-entering {
+  animation: card-slide-in 0.26s var(--ease-spring) forwards;
 }
 
 .quiz-body[hidden] {
@@ -368,13 +429,13 @@ button:focus-visible {
 .subject-block {
   display: flex;
   align-items: center;
-  gap: 16px;
-  min-height: 44px;
+  gap: 14px;
+  min-height: 40px;
 }
 
 .pokemon-artwork-wrap {
-  width: 88px;
-  height: 88px;
+  width: 84px;
+  height: 84px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -391,8 +452,8 @@ button:focus-visible {
 }
 
 .pokemon-artwork {
-  width: 76px;
-  height: 76px;
+  width: 72px;
+  height: 72px;
   object-fit: contain;
   display: block;
 }
@@ -408,7 +469,7 @@ button:focus-visible {
 .subject-info {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .pokemon-name {
@@ -447,7 +508,7 @@ button:focus-visible {
 
 .question-prompt {
   margin: 0;
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 500;
   color: var(--ink);
   letter-spacing: -0.015em;
@@ -462,13 +523,14 @@ button:focus-visible {
 }
 
 .option-btn {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
-  min-height: 58px;
-  padding: 12px 14px;
+  min-height: 54px;
+  padding: 11px 14px;
   background-color: var(--surface);
   border: 1px solid var(--border);
   border-bottom: 3px solid var(--control);
@@ -527,7 +589,7 @@ button:focus-visible {
 .option-text {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
   min-width: 0;
 }
 
@@ -603,26 +665,83 @@ button:focus-visible {
   opacity: 0.55;
 }
 
-/* Feedback Footer */
-.feedback-bar {
+/* Floating +XP Popup */
+.xp-float {
+  position: absolute;
+  top: -8px;
+  right: 12px;
+  z-index: 30;
+  pointer-events: none;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background-color: var(--accent);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  animation: xp-rise 0.68s var(--ease-out) forwards;
+}
+
+/* 8-dot Geometric Particle Burst */
+.particle-burst {
+  position: fixed;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 45;
+}
+
+.particle-dot {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  margin-top: -2.5px;
+  border-radius: 1px;
+  animation: particle-fly 0.48s var(--ease-out) forwards;
+}
+
+/* Duolingo Signature Bottom Feedback Sheet */
+.feedback-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  background-color: var(--surface);
+  border-top: 2px solid var(--border);
+  animation: sheet-slide-up 0.24s var(--ease-out) forwards;
+}
+
+.feedback-sheet[hidden] {
+  display: none;
+}
+
+.feedback-sheet.is-positive {
+  background-color: var(--pill-positive-bg);
+  border-top-color: var(--positive);
+}
+
+.feedback-sheet.is-negative {
+  background-color: var(--pill-negative-bg);
+  border-top-color: var(--negative);
+}
+
+.feedback-sheet-inner {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding-top: 16px;
-  border-top: 1px solid var(--rule);
-  animation: feedback-slide-up 0.22s var(--ease-out);
 }
 
-.feedback-bar[hidden] {
-  display: none;
-}
-
-.feedback-text {
+.feedback-content {
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+  gap: 12px;
   min-width: 0;
 }
 
@@ -630,44 +749,66 @@ button:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
+  width: 28px;
+  height: 28px;
   flex-shrink: 0;
+  border-radius: 999px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
 }
 
 .feedback-icon.is-positive {
   color: var(--positive);
+  border-color: var(--positive);
 }
 
 .feedback-icon.is-negative {
   color: var(--negative);
+  border-color: var(--negative);
+}
+
+.feedback-svg-stroke {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: stroke-draw 0.28s 0.06s var(--ease-out) forwards;
+}
+
+.feedback-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.feedback-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .feedback-pill {
-  display: inline-flex;
-  align-items: center;
-  height: 24px;
-  padding: 0 8px;
-  border-radius: 4px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
 }
 
 .feedback-pill.is-positive {
-  background-color: var(--pill-positive-bg);
   color: var(--pill-positive-text);
 }
 
 .feedback-pill.is-negative {
-  background-color: var(--pill-negative-bg);
   color: var(--pill-negative-text);
 }
 
 .feedback-multiplier {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background-color: var(--surface);
   color: var(--ink);
+  border: 1px solid var(--border);
 }
 
 .feedback-xp {
@@ -684,7 +825,11 @@ button:focus-visible {
 .feedback-explanation {
   margin: 0;
   font-size: 13px;
-  color: var(--muted);
+  color: var(--ink);
+}
+
+.feedback-continue-btn {
+  flex-shrink: 0;
 }
 
 /* Round Complete Summary */
@@ -693,7 +838,7 @@ button:focus-visible {
   flex-direction: column;
   gap: 20px;
   padding: 8px 0 4px;
-  animation: feedback-slide-up 0.28s var(--ease-out);
+  animation: card-slide-in 0.28s var(--ease-spring) forwards;
 }
 
 .round-complete[hidden] {
@@ -701,6 +846,7 @@ button:focus-visible {
 }
 
 .round-complete-header {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -930,7 +1076,18 @@ button:focus-visible {
   color: var(--pill-negative-text);
 }
 
-/* Keyframes */
+/* Keyframes (transform + opacity + stroke-dashoffset only) */
+@keyframes card-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 @keyframes option-enter {
   from {
     opacity: 0;
@@ -979,14 +1136,45 @@ button:focus-visible {
   100% { opacity: 1; transform: scale(1); }
 }
 
-@keyframes feedback-slide-up {
+@keyframes sheet-slide-up {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(100%);
   }
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes stroke-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes xp-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-28px);
+  }
+}
+
+@keyframes particle-fly {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--tx), var(--ty)) scale(0.4);
   }
 }
 
@@ -1003,7 +1191,7 @@ button:focus-visible {
 /* Responsive: Tablet (<= 768px) & Mobile (<= 540px / 390px) */
 @media (max-width: 768px) {
   .topbar-inner {
-    padding: 12px 16px;
+    padding: 10px 16px;
   }
 
   .mode-tabs {
@@ -1018,23 +1206,79 @@ button:focus-visible {
     flex-shrink: 0;
   }
 
+  .lesson-header-inner {
+    padding: 8px 16px;
+    gap: 12px;
+  }
+
   .main-content {
-    padding: 20px 16px 36px;
+    padding: 14px 16px 132px;
+  }
+
+  .feedback-sheet-inner {
+    padding: 14px 16px;
   }
 }
 
 @media (max-width: 540px) {
+  .topbar-inner {
+    padding: 8px 14px;
+    gap: 8px;
+  }
+
+  .lesson-header-inner {
+    padding: 8px 14px;
+    gap: 10px;
+  }
+
+  .main-content {
+    padding: 10px 14px 136px;
+    gap: 8px;
+  }
+
+  .stats-strip {
+    padding: 7px 12px;
+  }
+
   .quiz-card {
-    padding: 16px;
-    gap: 16px;
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .quiz-body {
+    gap: 12px;
   }
 
   .shortcut-hint {
     display: none;
   }
 
+  .pokemon-artwork-wrap {
+    width: 64px;
+    height: 64px;
+  }
+
+  .pokemon-artwork {
+    width: 56px;
+    height: 56px;
+  }
+
+  .pokemon-name {
+    font-size: 18px;
+  }
+
+  .question-prompt {
+    font-size: 17px;
+  }
+
   .options-grid {
     grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .option-btn {
+    min-height: 46px;
+    padding: 9px 12px;
   }
 
   .round-summary-grid {
@@ -1042,23 +1286,17 @@ button:focus-visible {
   }
 
   .stats-group {
-    gap: 12px;
+    gap: 10px;
   }
 
-  .stat-item {
-    gap: 6px;
-  }
-
-  .stat-value {
-    font-size: 15px;
-  }
-
-  .feedback-bar {
+  .feedback-sheet-inner {
     flex-direction: column;
     align-items: stretch;
+    gap: 12px;
+    padding: 14px;
   }
 
-  .btn-primary {
+  .feedback-continue-btn {
     width: 100%;
   }
 
