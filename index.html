@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PokeType Quiz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <svg class="brand-mark" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="10" cy="10" r="8.25" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="1.75" y1="10" x2="7.25" y2="10" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="12.75" y1="10" x2="18.25" y2="10" stroke="currentColor" stroke-width="1.5"/>
+            <circle cx="10" cy="10" r="2.75" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+          <span class="brand-name">PokeType</span>
+        </div>
+
+        <nav class="mode-tabs" aria-label="Quiz mode">
+          <button type="button" class="mode-tab is-active" data-mode="all" aria-pressed="true">Mixed</button>
+          <button type="button" class="mode-tab" data-mode="single-type" aria-pressed="false">Single Type</button>
+          <button type="button" class="mode-tab" data-mode="dual-type" aria-pressed="false">Dual Type</button>
+          <button type="button" class="mode-tab" data-mode="pokemon-moves" aria-pressed="false">Pokemon + Moves</button>
+          <button type="button" class="mode-tab" data-mode="immunity-resist" aria-pressed="false">Immunities</button>
+        </nav>
+
+        <div class="topbar-actions">
+          <button type="button" id="open-chart-btn" class="btn-secondary">Type Chart</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="stats-strip" aria-label="Session statistics">
+        <div class="stats-group">
+          <div class="stat-item">
+            <span class="stat-label">Streak</span>
+            <span id="stat-streak" class="stat-value">0</span>
+          </div>
+          <div class="stat-divider" aria-hidden="true"></div>
+          <div class="stat-item">
+            <span class="stat-label">Accuracy</span>
+            <span id="stat-accuracy" class="stat-value">0%</span>
+          </div>
+          <div class="stat-divider" aria-hidden="true"></div>
+          <div class="stat-item">
+            <span class="stat-label">Solved</span>
+            <span id="stat-solved" class="stat-value">0</span>
+          </div>
+        </div>
+        <button type="button" id="reset-stats-btn" class="btn-ghost" hidden>Reset</button>
+      </section>
+
+      <section class="quiz-card" aria-live="polite">
+        <div class="card-meta">
+          <span id="question-mode-label" class="mode-label">Loading</span>
+          <span class="shortcut-hint">Keys 1-4 to answer</span>
+        </div>
+
+        <div id="question-subject" class="subject-block"></div>
+
+        <h1 id="question-prompt" class="question-prompt">Preparing question...</h1>
+
+        <div id="options-grid" class="options-grid" role="group" aria-label="Answer choices"></div>
+
+        <div id="feedback-bar" class="feedback-bar" hidden>
+          <div class="feedback-text">
+            <span id="feedback-pill" class="feedback-pill"></span>
+            <span id="feedback-multiplier" class="feedback-multiplier"></span>
+            <p id="feedback-explanation" class="feedback-explanation"></p>
+          </div>
+          <button type="button" id="next-question-btn" class="btn-primary">Next Question</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="chart-modal" class="modal-backdrop" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="chart-modal-title">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h2 id="chart-modal-title" class="modal-title">Type Effectiveness Chart</h2>
+          <p id="chart-hover-readout" class="chart-readout">Attacking type (row) vs Defending type (column). Hover or tap a cell to inspect.</p>
+        </div>
+        <button type="button" id="close-chart-btn" class="btn-secondary">Close</button>
+      </div>
+
+      <div class="chart-legend">
+        <span class="legend-item"><span class="legend-swatch swatch-2x">2x</span> Super effective</span>
+        <span class="legend-item"><span class="legend-swatch swatch-1x">1x</span> Normal</span>
+        <span class="legend-item"><span class="legend-swatch swatch-half">0.5x</span> Not very effective</span>
+        <span class="legend-item"><span class="legend-swatch swatch-0x">0x</span> No effect</span>
+      </div>
+
+      <div class="chart-scroll">
+        <table id="type-chart-table" class="type-chart-table"></table>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,431 @@
+import { TYPES, TYPE_COLORS, getEffectiveness } from '../data/type-chart.js';
+import { QUESTION_MODES, generateQuestion } from './quiz-engine.js';
+
+const STORAGE_KEY = 'poketype_quiz_stats_v1';
+
+const state = {
+  mode: 'all',
+  currentQuestion: null,
+  answered: false,
+  loading: false,
+  requestSeq: 0,
+  streak: 0,
+  solved: 0,
+  correct: 0,
+  chartBuilt: false,
+};
+
+const els = {
+  modeTabs: Array.from(document.querySelectorAll('.mode-tab')),
+  statStreak: document.getElementById('stat-streak'),
+  statAccuracy: document.getElementById('stat-accuracy'),
+  statSolved: document.getElementById('stat-solved'),
+  resetStatsBtn: document.getElementById('reset-stats-btn'),
+  modeLabel: document.getElementById('question-mode-label'),
+  subject: document.getElementById('question-subject'),
+  prompt: document.getElementById('question-prompt'),
+  optionsGrid: document.getElementById('options-grid'),
+  feedbackBar: document.getElementById('feedback-bar'),
+  feedbackPill: document.getElementById('feedback-pill'),
+  feedbackMultiplier: document.getElementById('feedback-multiplier'),
+  feedbackExplanation: document.getElementById('feedback-explanation'),
+  nextBtn: document.getElementById('next-question-btn'),
+  openChartBtn: document.getElementById('open-chart-btn'),
+  closeChartBtn: document.getElementById('close-chart-btn'),
+  chartModal: document.getElementById('chart-modal'),
+  chartTable: document.getElementById('type-chart-table'),
+  chartReadout: document.getElementById('chart-hover-readout'),
+};
+
+function loadStats() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (typeof parsed.streak === 'number') state.streak = parsed.streak;
+    if (typeof parsed.solved === 'number') state.solved = parsed.solved;
+    if (typeof parsed.correct === 'number') state.correct = parsed.correct;
+  } catch {
+    // Ignore storage errors in restricted contexts
+  }
+}
+
+function saveStats() {
+  try {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        streak: state.streak,
+        solved: state.solved,
+        correct: state.correct,
+      })
+    );
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function renderStats() {
+  const accuracy = state.solved > 0 ? Math.round((state.correct / state.solved) * 100) : 0;
+  els.statStreak.textContent = String(state.streak);
+  els.statAccuracy.textContent = `${accuracy}%`;
+  els.statSolved.textContent = String(state.solved);
+  els.resetStatsBtn.hidden = state.solved === 0;
+}
+
+function createTypeBadge(typeName, large = false) {
+  const badge = document.createElement('span');
+  badge.className = large ? 'type-badge type-badge--lg' : 'type-badge';
+  badge.textContent = typeName;
+
+  const colors = TYPE_COLORS[typeName];
+  if (colors) {
+    badge.style.backgroundColor = colors.bg;
+    badge.style.color = colors.text;
+    badge.style.borderColor = colors.border;
+  }
+  return badge;
+}
+
+function formatMultiplier(mult) {
+  return `${mult}x`;
+}
+
+function renderSubject(question) {
+  els.subject.innerHTML = '';
+
+  if (question.pokemon) {
+    const { name, types, sprite } = question.pokemon;
+
+    const artWrap = document.createElement('div');
+    artWrap.className = 'pokemon-artwork-wrap';
+
+    const img = document.createElement('img');
+    img.className = 'pokemon-artwork';
+    img.src = sprite;
+    img.alt = name;
+    img.loading = 'eager';
+    img.width = 76;
+    img.height = 76;
+    img.addEventListener('error', () => {
+      artWrap.innerHTML = '';
+      const fallback = document.createElement('span');
+      fallback.className = 'pokemon-fallback';
+      fallback.textContent = name.slice(0, 3);
+      artWrap.appendChild(fallback);
+    });
+
+    artWrap.appendChild(img);
+
+    const info = document.createElement('div');
+    info.className = 'subject-info';
+
+    const nameEl = document.createElement('div');
+    nameEl.className = 'pokemon-name';
+    nameEl.textContent = name;
+
+    const badgeRow = document.createElement('div');
+    badgeRow.className = 'type-badge-row';
+    for (const t of types) {
+      badgeRow.appendChild(createTypeBadge(t));
+    }
+
+    info.appendChild(nameEl);
+    info.appendChild(badgeRow);
+    els.subject.appendChild(artWrap);
+    els.subject.appendChild(info);
+    return;
+  }
+
+  if (Array.isArray(question.targetTypes) && question.targetTypes.length > 0) {
+    const badgeRow = document.createElement('div');
+    badgeRow.className = 'type-badge-row';
+    for (const t of question.targetTypes) {
+      badgeRow.appendChild(createTypeBadge(t, true));
+    }
+    els.subject.appendChild(badgeRow);
+  }
+}
+
+async function renderQuestion() {
+  const seq = ++state.requestSeq;
+  state.loading = true;
+  state.answered = false;
+  els.nextBtn.disabled = true;
+  els.feedbackBar.hidden = true;
+
+  if (!state.currentQuestion) {
+    els.modeLabel.textContent = 'Loading';
+    els.prompt.textContent = 'Loading question...';
+  }
+
+  let q;
+  try {
+    q = await generateQuestion(state.mode);
+  } catch (err) {
+    if (seq !== state.requestSeq) return;
+    state.loading = false;
+    els.modeLabel.textContent = 'Error';
+    els.prompt.textContent = 'Could not load question. Try again.';
+    els.optionsGrid.innerHTML = '';
+    els.nextBtn.disabled = false;
+    return;
+  }
+
+  if (seq !== state.requestSeq) return;
+  state.loading = false;
+  state.currentQuestion = q;
+  els.nextBtn.disabled = false;
+
+  els.modeLabel.textContent = q.modeLabel || 'Type matchup';
+  els.prompt.textContent = q.prompt;
+  renderSubject(q);
+
+  els.optionsGrid.innerHTML = '';
+
+  q.options.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'option-btn';
+    btn.dataset.index = String(idx);
+
+    const left = document.createElement('span');
+    left.className = 'option-left';
+
+    const key = document.createElement('span');
+    key.className = 'option-key';
+    key.textContent = String(idx + 1);
+
+    const textWrap = document.createElement('span');
+    textWrap.className = 'option-text';
+
+    const label = document.createElement('span');
+    label.className = 'option-label';
+    label.textContent = opt.label;
+    textWrap.appendChild(label);
+
+    if (opt.sublabel && opt.sublabel !== opt.label) {
+      const sublabel = document.createElement('span');
+      sublabel.className = 'option-sublabel';
+      sublabel.textContent = opt.sublabel;
+      textWrap.appendChild(sublabel);
+    }
+
+    left.appendChild(key);
+    left.appendChild(textWrap);
+
+    const mult = document.createElement('span');
+    mult.className = 'option-multiplier';
+    mult.textContent = formatMultiplier(opt.multiplier);
+    mult.hidden = true;
+
+    btn.appendChild(left);
+    btn.appendChild(mult);
+
+    btn.addEventListener('click', () => handleSelect(idx));
+    els.optionsGrid.appendChild(btn);
+  });
+}
+
+function handleSelect(selectedIdx) {
+  if (state.loading || state.answered || !state.currentQuestion) return;
+  state.answered = true;
+
+  const q = state.currentQuestion;
+  const chosen = q.options[selectedIdx];
+  const isCorrect = Boolean(chosen && chosen.isCorrect);
+  const correctOpt = q.options.find((o) => o.isCorrect) || chosen;
+
+  state.solved += 1;
+  if (isCorrect) {
+    state.correct += 1;
+    state.streak += 1;
+  } else {
+    state.streak = 0;
+  }
+  saveStats();
+  renderStats();
+
+  const buttons = Array.from(els.optionsGrid.querySelectorAll('.option-btn'));
+  buttons.forEach((btn, idx) => {
+    btn.disabled = true;
+    const opt = q.options[idx];
+    const multEl = btn.querySelector('.option-multiplier');
+    if (multEl) multEl.hidden = false;
+
+    if (opt.isCorrect) {
+      btn.classList.add('is-correct');
+    } else if (idx === selectedIdx) {
+      btn.classList.add('is-wrong');
+    } else {
+      btn.classList.add('is-dimmed');
+    }
+  });
+
+  els.feedbackPill.textContent = isCorrect ? 'Correct' : 'Incorrect';
+  els.feedbackPill.className = `feedback-pill ${isCorrect ? 'is-positive' : 'is-negative'}`;
+  els.feedbackMultiplier.textContent = formatMultiplier(correctOpt.multiplier);
+  els.feedbackExplanation.textContent = q.explanation;
+  els.feedbackBar.hidden = false;
+}
+
+function setMode(nextMode) {
+  state.mode = nextMode;
+  els.modeTabs.forEach((tab) => {
+    const active = tab.dataset.mode === nextMode;
+    tab.classList.toggle('is-active', active);
+    tab.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+  renderQuestion();
+}
+
+function getEffectivenessDesc(multiplier) {
+  if (multiplier === 2) return 'Super effective';
+  if (multiplier === 0.5) return 'Not very effective';
+  if (multiplier === 0) return 'No effect';
+  return 'Normal damage';
+}
+
+function getCellClass(multiplier) {
+  if (multiplier === 2) return 'cell-2x';
+  if (multiplier === 0.5) return 'cell-half';
+  if (multiplier === 0) return 'cell-0x';
+  return 'cell-1x';
+}
+
+function buildTypeChart() {
+  if (state.chartBuilt) return;
+  state.chartBuilt = true;
+
+  const thead = document.createElement('thead');
+  const headRow = document.createElement('tr');
+
+  const corner = document.createElement('th');
+  corner.scope = 'col';
+  corner.textContent = 'Atk / Def';
+  headRow.appendChild(corner);
+
+  TYPES.forEach((defType) => {
+    const th = document.createElement('th');
+    th.scope = 'col';
+    th.title = defType;
+    th.textContent = defType.slice(0, 3);
+    headRow.appendChild(th);
+  });
+  thead.appendChild(headRow);
+
+  const tbody = document.createElement('tbody');
+  TYPES.forEach((atkType, rIdx) => {
+    const tr = document.createElement('tr');
+    const rowHeader = document.createElement('th');
+    rowHeader.scope = 'row';
+    rowHeader.textContent = atkType;
+    tr.appendChild(rowHeader);
+
+    TYPES.forEach((defType, cIdx) => {
+      const { multiplier } = getEffectiveness(atkType, [defType]);
+      const td = document.createElement('td');
+      td.className = `chart-cell ${getCellClass(multiplier)}`;
+      td.textContent = multiplier === 1 ? '1' : `${multiplier}`;
+      td.dataset.row = String(rIdx);
+      td.dataset.col = String(cIdx);
+      td.title = `${atkType} vs ${defType}: ${multiplier}x`;
+
+      const announce = () => {
+        highlightChartCrosshair(rIdx, cIdx);
+        els.chartReadout.textContent = `${atkType} attacking ${defType}: ${multiplier}x (${getEffectivenessDesc(multiplier)})`;
+      };
+
+      td.addEventListener('mouseenter', announce);
+      td.addEventListener('click', announce);
+      tr.appendChild(td);
+    });
+
+    tbody.appendChild(tr);
+  });
+
+  els.chartTable.innerHTML = '';
+  els.chartTable.appendChild(thead);
+  els.chartTable.appendChild(tbody);
+}
+
+function highlightChartCrosshair(rowIdx, colIdx) {
+  const cells = els.chartTable.querySelectorAll('.chart-cell');
+  cells.forEach((cell) => {
+    const sameRow = Number(cell.dataset.row) === rowIdx;
+    const sameCol = Number(cell.dataset.col) === colIdx;
+    cell.classList.toggle('is-highlighted-row', sameRow);
+    cell.classList.toggle('is-highlighted-col', sameCol);
+  });
+}
+
+function openChartModal() {
+  buildTypeChart();
+  els.chartModal.hidden = false;
+  els.closeChartBtn.focus();
+}
+
+function closeChartModal() {
+  els.chartModal.hidden = true;
+  els.openChartBtn.focus();
+}
+
+function initEvents() {
+  els.modeTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const nextMode = tab.dataset.mode;
+      if (nextMode) setMode(nextMode);
+    });
+  });
+
+  els.nextBtn.addEventListener('click', () => {
+    renderQuestion();
+  });
+
+  els.resetStatsBtn.addEventListener('click', () => {
+    state.streak = 0;
+    state.solved = 0;
+    state.correct = 0;
+    saveStats();
+    renderStats();
+  });
+
+  els.openChartBtn.addEventListener('click', openChartModal);
+  els.closeChartBtn.addEventListener('click', closeChartModal);
+
+  els.chartModal.addEventListener('click', (e) => {
+    if (e.target === els.chartModal) {
+      closeChartModal();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (!els.chartModal.hidden) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeChartModal();
+      }
+      return;
+    }
+
+    if (['1', '2', '3', '4'].includes(e.key) && !state.answered && !state.loading) {
+      e.preventDefault();
+      handleSelect(Number(e.key) - 1);
+      return;
+    }
+
+    if ((e.key === 'Enter' || e.key === ' ') && state.answered && !state.loading) {
+      const activeTag = document.activeElement?.tagName;
+      if (activeTag === 'BUTTON' && document.activeElement !== els.nextBtn) {
+        return;
+      }
+      e.preventDefault();
+      renderQuestion();
+    }
+  });
+}
+
+loadStats();
+renderStats();
+initEvents();
+renderQuestion();
