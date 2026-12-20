@@ -1357,3 +1357,33 @@ button:focus-visible {
     padding: 14px;
   }
 }
+
+.seo-guide {
+  margin-top: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background-color: var(--surface);
+  padding: 10px 14px;
+}
+
+.seo-guide-summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  list-style: none;
+}
+
+.seo-guide-summary::-webkit-details-marker {
+  display: none;
+}
+
+.seo-guide-body {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}

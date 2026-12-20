@@ -3,24 +3,42 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PokeType Quiz</title>
-  <meta name="description" content="Minimalist Pokemon type chart memorization quizzer with live PokéAPI matchups, 10-question rounds, and an interactive 18x18 effectiveness reference.">
+  <title>FourX — Pokemon Type Chart Quiz</title>
+  <meta name="description" content="Memorize all 18 Pokemon type matchups fast. Free, zero-ad quiz with live Pokemon, 4x dual-type weaknesses, move choices, daily streaks, and an interactive 18x18 chart.">
+  <link rel="canonical" href="https://sohamxyzdev.github.io/fourx/">
   <meta name="theme-color" content="#141414">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://sohamxyzdev.github.io/poketype-quiz/">
-  <meta property="og:title" content="PokeType — Pokemon Type Matchup Quiz">
-  <meta property="og:description" content="Master all 18 Pokemon types with fast, tactile 10-question rounds, live PokéAPI matchups, and an interactive 18x18 effectiveness chart.">
-  <meta property="og:image" content="https://sohamxyzdev.github.io/poketype-quiz/assets/og-preview.png">
+  <meta property="og:url" content="https://sohamxyzdev.github.io/fourx/">
+  <meta property="og:title" content="FourX — Pokemon Type Chart Quiz">
+  <meta property="og:description" content="Master all 18 Pokemon types with fast 10-question rounds, live Pokemon, 4x dual-type weaknesses, daily streaks, and an 18x18 effectiveness chart.">
+  <meta property="og:image" content="https://sohamxyzdev.github.io/fourx/assets/og-preview.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="PokeType — Pokemon Type Matchup Quiz">
-  <meta name="twitter:description" content="Master all 18 Pokemon types with fast, tactile 10-question rounds, live PokéAPI matchups, and an interactive 18x18 effectiveness chart.">
-  <meta name="twitter:image" content="https://sohamxyzdev.github.io/poketype-quiz/assets/og-preview.png">
+  <meta name="twitter:title" content="FourX — Pokemon Type Chart Quiz">
+  <meta name="twitter:description" content="Master all 18 Pokemon types with fast 10-question rounds, live Pokemon, 4x dual-type weaknesses, daily streaks, and an 18x18 effectiveness chart.">
+  <meta name="twitter:image" content="https://sohamxyzdev.github.io/fourx/assets/og-preview.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "FourX",
+    "alternateName": "FourX Pokemon Type Chart Quiz",
+    "url": "https://sohamxyzdev.github.io/fourx/",
+    "description": "Minimalist Pokemon type chart memorization quizzer with live Pokemon, dual-type 4x multipliers, move choices, daily streaks, and an interactive 18x18 effectiveness chart.",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "All",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/app.css?v=5">
+  <link rel="stylesheet" href="css/app.css?v=6">
 </head>
 <body>
   <div class="app-shell">
@@ -33,7 +51,7 @@
             <line x1="12.75" y1="10" x2="18.25" y2="10" stroke="currentColor" stroke-width="1.5"/>
             <circle cx="10" cy="10" r="2.75" stroke="currentColor" stroke-width="1.5"/>
           </svg>
-          <span class="brand-name">PokeType</span>
+          <span class="brand-name">FourX</span>
         </div>
 
         <nav class="mode-tabs" aria-label="Quiz mode">
@@ -144,6 +162,14 @@
           </div>
         </div>
       </section>
+
+      <details class="seo-guide">
+        <summary class="seo-guide-summary">About FourX &amp; how the 18-type chart works</summary>
+        <div class="seo-guide-body">
+          <p>FourX is a fast, ad-free Pokemon type chart quiz designed to help beginners and Nuzlocke players memorize all 18 type matchups (Gen 6+ rules).</p>
+          <p>Single-type weaknesses deal 2x super-effective damage, while dual-type combinations multiply together to create 4x double weaknesses (such as Electric vs Water/Flying), 0.25x double resistances, or 0x immunities (such as Ground vs Flying or Ghost vs Normal).</p>
+        </div>
+      </details>
     </main>
   </div>
 
@@ -187,6 +213,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/app.js?v=5"></script>
+  <script type="module" src="js/app.js?v=6"></script>
 </body>
 </html>
