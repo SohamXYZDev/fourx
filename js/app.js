@@ -1,5 +1,5 @@
-import { TYPES, TYPE_COLORS, getEffectiveness } from '../data/type-chart.js?v=20';
-import { generateQuestion } from './quiz-engine.js?v=20';
+import { TYPES, TYPE_COLORS, getEffectiveness } from '../data/type-chart.js?v=21';
+import { generateQuestion } from './quiz-engine.js?v=21';
 
 const STORAGE_KEY = 'poketype_quiz_stats_v1';
 const SOUND_KEY = 'poketype_sound_v1';
@@ -272,11 +272,25 @@ function renderSoundButton() {
   els.soundToggleBtn.setAttribute('aria-pressed', state.soundEnabled ? 'true' : 'false');
 }
 
+function getLevelInfo(totalXp) {
+  let level = 1;
+  let remaining = Math.max(0, totalXp);
+  let needed = 100;
+  while (remaining >= needed) {
+    remaining -= needed;
+    level += 1;
+    needed = 50 + 50 * level;
+  }
+  return { level, currentXp: remaining, neededXp: needed };
+}
+
 function renderStats(popFields = {}) {
   const accuracy = state.solved > 0 ? Math.round((state.correct / state.solved) * 100) : 0;
   const doneToday = state.lastCompletedDate === getLocalDateStr();
+  const { level } = getLevelInfo(state.xp);
   els.lessonStreak.textContent = String(state.streak);
-  els.lessonXp.textContent = String(state.xp);
+  els.lessonXp.textContent = String(level);
+  els.lessonXp.title = `${state.xp} total XP`;
   els.statDaily.textContent = `${state.dailyStreak}d`;
   els.dailyStatusPill.textContent = doneToday ? 'Done today' : '1 round today';
   els.dailyStatusPill.classList.toggle('is-done', doneToday);
@@ -299,18 +313,20 @@ function renderStats(popFields = {}) {
   }
 }
 
-function renderRoundProgress() {
-  const ratio = Math.min(state.roundCount / ROUND_SIZE, 1);
+function renderRoundProgress(xpGained = false, leveledUp = false) {
+  const { currentXp, neededXp } = getLevelInfo(state.xp);
+  const ratio = Math.min(currentXp / neededXp, 1);
   els.progressFill.style.transform = `scaleX(${ratio})`;
-  els.progressLabel.textContent = `${state.roundCount}/${ROUND_SIZE}`;
+  els.progressLabel.textContent = `${currentXp}/${neededXp}`;
   if (els.progressTrack) {
-    els.progressTrack.setAttribute('aria-valuenow', String(state.roundCount));
+    els.progressTrack.setAttribute('aria-valuemax', String(neededXp));
+    els.progressTrack.setAttribute('aria-valuenow', String(currentXp));
     els.progressTrack.classList.remove('is-pulsing');
   }
   els.progressFill.classList.remove('is-advancing', 'is-full');
-  if (state.roundCount > 0) {
+  if (xpGained || leveledUp) {
     void els.progressFill.offsetWidth;
-    els.progressFill.classList.add(state.roundCount >= ROUND_SIZE ? 'is-full' : 'is-advancing');
+    els.progressFill.classList.add(leveledUp ? 'is-full' : 'is-advancing');
     if (els.progressTrack) {
       els.progressTrack.classList.add('is-pulsing');
     }
@@ -674,6 +690,8 @@ function handleSelect(selectedIdx) {
 
   let earnedXp = 0;
   let newBest = false;
+  let leveledUp = false;
+  const prevLevel = getLevelInfo(state.xp).level;
   if (isCorrect) {
     state.correct += 1;
     state.streak += 1;
@@ -686,7 +704,13 @@ function handleSelect(selectedIdx) {
     earnedXp = 10 + Math.min(state.streak - 1, 5) * 2;
     state.xp += earnedXp;
     state.roundXp += earnedXp;
-    playCorrectChime();
+    const nextLevel = getLevelInfo(state.xp).level;
+    leveledUp = nextLevel > prevLevel;
+    if (leveledUp) {
+      playRoundCompleteArpeggio();
+    } else {
+      playCorrectChime();
+    }
   } else {
     state.streak = 0;
     playWrongTone();
@@ -695,11 +719,11 @@ function handleSelect(selectedIdx) {
   saveStats();
   renderStats({
     streak: isCorrect,
-    xp: isCorrect,
+    xp: leveledUp,
     best: newBest,
     solved: true,
   });
-  renderRoundProgress();
+  renderRoundProgress(earnedXp > 0, leveledUp);
 
   const artWrap = document.getElementById('pokemon-artwork-wrap');
   const attackerArt = document.getElementById('battle-attacker-art');
@@ -743,6 +767,9 @@ function handleSelect(selectedIdx) {
     if (state.streak >= 3) {
       spawnParticleBurst(els.lessonStreak);
     }
+    if (leveledUp) {
+      spawnParticleBurst(els.lessonXp);
+    }
   }
 
   els.feedbackIcon.innerHTML = createFeedbackSvg(isCorrect);
@@ -751,7 +778,8 @@ function handleSelect(selectedIdx) {
   els.feedbackPill.className = `feedback-pill ${isCorrect ? 'is-positive' : 'is-negative'}`;
   els.feedbackMultiplier.textContent = correctOpt.resultBadge || formatMultiplier(correctOpt.multiplier);
   if (earnedXp > 0) {
-    els.feedbackXp.textContent = `+${earnedXp} XP`;
+    const { level } = getLevelInfo(state.xp);
+    els.feedbackXp.textContent = leveledUp ? `+${earnedXp} XP · Level Up! Lv. ${level}` : `+${earnedXp} XP`;
     els.feedbackXp.hidden = false;
   } else {
     els.feedbackXp.hidden = true;

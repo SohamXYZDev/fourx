@@ -38,7 +38,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/app.css?v=20">
+  <link rel="stylesheet" href="css/app.css?v=21">
 </head>
 <body>
   <div class="app-shell">
@@ -77,16 +77,16 @@
         </div>
 
         <div class="lesson-progress-wrap">
-          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" aria-label="Round progress">
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Level XP progress">
             <div id="round-progress-fill" class="progress-fill"></div>
           </div>
-          <span id="round-progress-label" class="progress-label">0/10</span>
+          <span id="round-progress-label" class="progress-label">0/100</span>
         </div>
 
         <div class="lesson-stat lesson-stat--right">
           <span id="combo-badge" class="combo-badge" hidden></span>
-          <span class="lesson-stat-label">XP</span>
-          <span id="lesson-xp" class="lesson-stat-value">0</span>
+          <span class="lesson-stat-label">Level</span>
+          <span id="lesson-xp" class="lesson-stat-value">1</span>
         </div>
       </div>
     </div>
@@ -216,6 +216,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/app.js?v=20"></script>
+  <script type="module" src="js/app.js?v=21"></script></script>
 </body>
 </html>
