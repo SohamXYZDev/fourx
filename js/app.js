@@ -1,6 +1,6 @@
-import { TYPES, TYPE_COLORS, getEffectiveness } from '../data/type-chart.js?v=34';
-import { generateQuestion } from './quiz-engine.js?v=34';
-import { playTypeAttackEffect } from './type-vfx.js?v=34';
+import { TYPES, TYPE_COLORS, getEffectiveness } from '../data/type-chart.js?v=35';
+import { generateQuestion } from './quiz-engine.js?v=35';
+import { playTypeAttackEffect } from './type-vfx.js?v=35';
 
 const STORAGE_KEY = 'poketype_quiz_stats_v1';
 const SOUND_KEY = 'poketype_sound_v1';
@@ -405,21 +405,23 @@ function createPokemonArtwork(name, sprite, id = '') {
   return artWrap;
 }
 
-function createBattleSide(mon, roleLabel, statText, artId = '') {
-  const side = document.createElement('div');
-  side.className = 'battle-side';
+function createBattleHud(mon, roleLabel, statText) {
+  const hud = document.createElement('div');
+  hud.className = 'battle-hud';
 
-  const artWrap = createPokemonArtwork(mon.name, mon.sprite, artId);
-  const info = document.createElement('div');
-  info.className = 'subject-info';
+  const top = document.createElement('div');
+  top.className = 'battle-hud-top';
+
+  const nameEl = document.createElement('div');
+  nameEl.className = 'pokemon-name battle-name';
+  nameEl.textContent = mon.name;
 
   const role = document.createElement('span');
   role.className = 'battle-role';
   role.textContent = roleLabel;
 
-  const nameEl = document.createElement('div');
-  nameEl.className = 'pokemon-name battle-name';
-  nameEl.textContent = mon.name;
+  top.appendChild(nameEl);
+  top.appendChild(role);
 
   const badgeRow = document.createElement('div');
   badgeRow.className = 'type-badge-row';
@@ -431,14 +433,24 @@ function createBattleSide(mon, roleLabel, statText, artId = '') {
   statsEl.className = 'battle-stats';
   statsEl.textContent = statText;
 
-  info.appendChild(role);
-  info.appendChild(nameEl);
-  info.appendChild(badgeRow);
-  info.appendChild(statsEl);
+  hud.appendChild(top);
+  hud.appendChild(badgeRow);
+  hud.appendChild(statsEl);
+  return hud;
+}
 
-  side.appendChild(artWrap);
-  side.appendChild(info);
-  return side;
+function createBattleSpriteStage(mon, artId) {
+  const stage = document.createElement('div');
+  stage.className = 'battle-stage';
+
+  const platform = document.createElement('div');
+  platform.className = 'battle-platform';
+  platform.setAttribute('aria-hidden', 'true');
+
+  const artWrap = createPokemonArtwork(mon.name, mon.sprite, artId);
+  stage.appendChild(platform);
+  stage.appendChild(artWrap);
+  return stage;
 }
 
 function renderSubject(question) {
@@ -460,32 +472,34 @@ function renderSubject(question) {
   }
 
   if (question.attacker && question.defender) {
-    const matchup = document.createElement('div');
-    matchup.className = 'battle-matchup';
-    matchup.appendChild(
-      createBattleSide(
-        question.attacker,
-        'Your attacker',
-        `Atk ${question.attacker.lv50Atk} · SpA ${question.attacker.lv50Spa}`,
-        'battle-attacker-art'
-      )
-    );
+    const arena = document.createElement('div');
+    arena.className = 'battle-arena';
 
-    const vs = document.createElement('span');
-    vs.className = 'battle-vs';
-    vs.textContent = 'VS';
-    matchup.appendChild(vs);
-
-    matchup.appendChild(
-      createBattleSide(
+    const oppRow = document.createElement('div');
+    oppRow.className = 'battle-row battle-row--opponent';
+    oppRow.appendChild(
+      createBattleHud(
         question.defender,
-        'Opponent',
-        `Def ${question.defender.lv50Def} · SpD ${question.defender.lv50Spd}`,
-        'battle-defender-art'
+        'Foe',
+        `Def ${question.defender.lv50Def} · SpD ${question.defender.lv50Spd}`
+      )
+    );
+    oppRow.appendChild(createBattleSpriteStage(question.defender, 'battle-defender-art'));
+
+    const atkRow = document.createElement('div');
+    atkRow.className = 'battle-row battle-row--attacker';
+    atkRow.appendChild(createBattleSpriteStage(question.attacker, 'battle-attacker-art'));
+    atkRow.appendChild(
+      createBattleHud(
+        question.attacker,
+        'You',
+        `Atk ${question.attacker.lv50Atk} · SpA ${question.attacker.lv50Spa}`
       )
     );
 
-    els.subject.appendChild(matchup);
+    arena.appendChild(oppRow);
+    arena.appendChild(atkRow);
+    els.subject.appendChild(arena);
     return;
   }
 

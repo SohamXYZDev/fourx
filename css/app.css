@@ -638,43 +638,59 @@ button:focus-visible {
   line-height: 1.2;
 }
 
-.battle-matchup {
+/* FRLG-Inspired Route Battle Arena */
+.battle-arena {
   width: 100%;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  border: 1.5px solid #cde4cf;
+  background: linear-gradient(180deg, #eef6ff 0%, #f1fbf3 48%, #dcf3df 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 
-.battle-side {
+.battle-row {
   display: flex;
   align-items: center;
-  gap: 12px;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.battle-hud {
+  flex: 1;
   min-width: 0;
+  max-width: 260px;
+  background-color: rgba(255, 255, 255, 0.92);
+  border: 1.5px solid rgba(15, 23, 42, 0.1);
+  border-bottom: 3px solid rgba(15, 23, 42, 0.16);
+  border-radius: 12px;
+  padding: 9px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
 }
 
-.battle-side .pokemon-artwork-wrap {
-  width: 72px;
-  height: 72px;
-  border-radius: 14px;
-  overflow: visible;
-}
-
-.battle-side .pokemon-artwork {
-  width: 58px;
-  height: 58px;
+.battle-hud-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .battle-role {
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 10px;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   color: var(--muted);
+  flex-shrink: 0;
 }
 
 .battle-name {
-  font-size: 17px;
+  font-size: 16px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -687,19 +703,43 @@ button:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
-.battle-vs {
-  display: inline-flex;
+.battle-stage {
+  position: relative;
+  width: 116px;
+  height: 92px;
+  flex-shrink: 0;
+  display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.battle-platform {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 104px;
   height: 24px;
-  padding: 0 8px;
   border-radius: 999px;
-  background-color: var(--ground);
-  border: 1px solid var(--border);
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--muted);
-  letter-spacing: 0.04em;
+  background: radial-gradient(ellipse at center, #a7d7ab 0%, #c6e8c8 70%, transparent 100%);
+  border: 1.5px solid #94cc99;
+}
+
+.battle-stage .pokemon-artwork-wrap {
+  width: 86px;
+  height: 86px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  border-radius: 14px;
+  overflow: visible;
+  z-index: 1;
+}
+
+.battle-stage .pokemon-artwork {
+  width: 82px;
+  height: 82px;
+  filter: drop-shadow(0 6px 8px rgba(15, 23, 42, 0.18));
 }
 
 .type-badge-row {
@@ -1888,13 +1928,41 @@ button:focus-visible {
     font-size: 18px;
   }
 
-  .battle-matchup {
-    grid-template-columns: 1fr;
+  .battle-arena {
+    padding: 12px;
     gap: 8px;
   }
 
-  .battle-vs {
-    justify-self: start;
+  .battle-row {
+    gap: 8px;
+  }
+
+  .battle-hud {
+    padding: 7px 10px;
+  }
+
+  .battle-name {
+    font-size: 14px;
+  }
+
+  .battle-stage {
+    width: 88px;
+    height: 76px;
+  }
+
+  .battle-platform {
+    width: 82px;
+    height: 20px;
+  }
+
+  .battle-stage .pokemon-artwork-wrap {
+    width: 72px;
+    height: 72px;
+  }
+
+  .battle-stage .pokemon-artwork {
+    width: 68px;
+    height: 68px;
   }
 
   .question-prompt {
