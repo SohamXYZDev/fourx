@@ -1,6 +1,6 @@
-import { TYPES, TYPE_COLORS, getEffectiveness } from '../data/type-chart.js?v=31';
-import { generateQuestion } from './quiz-engine.js?v=31';
-import { playTypeAttackEffect } from './type-vfx.js?v=31';
+import { TYPES, TYPE_COLORS, getEffectiveness } from '../data/type-chart.js?v=32';
+import { generateQuestion } from './quiz-engine.js?v=32';
+import { playTypeAttackEffect } from './type-vfx.js?v=32';
 
 const STORAGE_KEY = 'poketype_quiz_stats_v1';
 const SOUND_KEY = 'poketype_sound_v1';
@@ -66,6 +66,11 @@ const els = {
   chartModal: document.getElementById('chart-modal'),
   chartTable: document.getElementById('type-chart-table'),
   chartReadout: document.getElementById('chart-hover-readout'),
+  streakCelebration: document.getElementById('streak-celebration'),
+  streakCelebrationCount: document.getElementById('streak-celebration-count'),
+  streakCelebrationTitle: document.getElementById('streak-celebration-title'),
+  streakWeekStrip: document.getElementById('streak-week-strip'),
+  streakContinueBtn: document.getElementById('streak-continue-btn'),
 };
 
 /* Web Audio API Chimes */
@@ -121,6 +126,14 @@ function playRoundCompleteArpeggio() {
   playTone(659.25, 0.09, 0.14, 'sine', 0.07);
   playTone(783.99, 0.18, 0.16, 'sine', 0.08);
   playTone(1046.5, 0.28, 0.28, 'sine', 0.09);
+}
+
+function playStreakFanfare() {
+  playTone(523.25, 0, 0.14, 'triangle', 0.08);
+  playTone(659.25, 0.09, 0.14, 'triangle', 0.08);
+  playTone(783.99, 0.18, 0.16, 'triangle', 0.09);
+  playTone(1046.5, 0.27, 0.22, 'sine', 0.1);
+  playTone(1318.5, 0.39, 0.34, 'sine', 0.1);
 }
 
 /* Persistence */
@@ -791,6 +804,110 @@ function handleSelect(selectedIdx) {
   showFeedbackSheet(isCorrect);
 }
 
+function spawnStreakConfetti() {
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReduced || !els.streakCelebration) return;
+  const cx = window.innerWidth / 2;
+  const cy = window.innerHeight / 2 - 60;
+  const palette = ['#f97316', '#fde047', '#2563eb', '#22c55e', '#fb923c'];
+
+  const burst = document.createElement('div');
+  burst.className = 'particle-burst';
+  burst.style.left = `${cx}px`;
+  burst.style.top = `${cy}px`;
+  burst.style.zIndex = '65';
+
+  for (let i = 0; i < 24; i += 1) {
+    const angle = (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.18;
+    const dist = 70 + (i % 4) * 32;
+    const dot = document.createElement('span');
+    dot.className = 'particle-dot';
+    dot.style.width = i % 2 === 0 ? '8px' : '6px';
+    dot.style.height = i % 2 === 0 ? '8px' : '6px';
+    dot.style.borderRadius = i % 3 === 0 ? '999px' : '2px';
+    dot.style.backgroundColor = palette[i % palette.length];
+    dot.style.setProperty('--tx', `${Math.round(Math.cos(angle) * dist)}px`);
+    dot.style.setProperty('--ty', `${Math.round(Math.sin(angle) * dist)}px`);
+    burst.appendChild(dot);
+  }
+  document.body.appendChild(burst);
+  setTimeout(() => burst.remove(), 600);
+}
+
+let streakHideTimer = null;
+
+function showDailyStreakCelebration(newStreak) {
+  if (!els.streakCelebration) return;
+  if (streakHideTimer) {
+    clearTimeout(streakHideTimer);
+    streakHideTimer = null;
+  }
+
+  const dayNames = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+  const todayIdx = new Date().getDay();
+  const activeBackCount = Math.min(newStreak, 7);
+
+  if (els.streakWeekStrip) {
+    els.streakWeekStrip.innerHTML = '';
+    for (let offset = 6; offset >= 0; offset -= 1) {
+      const dayIdx = (todayIdx - offset + 7) % 7;
+      const col = document.createElement('div');
+      col.className = 'streak-day-col';
+
+      const lbl = document.createElement('span');
+      lbl.className = 'streak-day-label';
+      lbl.textContent = dayNames[dayIdx];
+
+      const dot = document.createElement('span');
+      const isToday = offset === 0;
+      const isActive = offset < activeBackCount;
+      dot.className = `streak-day-dot${isToday ? ' is-today' : isActive ? ' is-active' : ''}`;
+      if (isActive || isToday) {
+        dot.innerHTML = `<svg width="14" height="14" viewBox="0 0 18 18" fill="none"><path d="M4.25 9.5L7.5 12.75L13.75 5.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+      }
+
+      col.appendChild(lbl);
+      col.appendChild(dot);
+      els.streakWeekStrip.appendChild(col);
+    }
+  }
+
+  if (els.streakCelebrationTitle) {
+    els.streakCelebrationTitle.textContent = newStreak === 1 ? 'Day Streak Started!' : 'Day Streak!';
+  }
+  if (els.streakCelebrationCount) {
+    els.streakCelebrationCount.textContent = String(newStreak);
+  }
+
+  els.streakCelebration.classList.remove('is-closing');
+  els.streakCelebration.hidden = false;
+  els.streakContinueBtn?.focus();
+
+  playStreakFanfare();
+  setTimeout(spawnStreakConfetti, 140);
+}
+
+function closeDailyStreakCelebration() {
+  if (!els.streakCelebration || els.streakCelebration.hidden) return;
+  if (streakHideTimer) {
+    clearTimeout(streakHideTimer);
+    streakHideTimer = null;
+  }
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReduced) {
+    els.streakCelebration.hidden = true;
+    els.streakCelebration.classList.remove('is-closing');
+    return;
+  }
+  els.streakCelebration.classList.add('is-closing');
+  streakHideTimer = setTimeout(() => {
+    els.streakCelebration.hidden = true;
+    els.streakCelebration.classList.remove('is-closing');
+    streakHideTimer = null;
+    els.startNextRoundBtn?.focus();
+  }, 180);
+}
+
 function showRoundComplete() {
   hideFeedbackSheet();
   els.quizBody.hidden = true;
@@ -813,8 +930,12 @@ function showRoundComplete() {
   animateCounter(els.roundSummaryXp, state.roundXp, '+', '');
   els.roundSummaryStreak.textContent = String(state.roundBestStreak);
 
-  spawnParticleBurst(els.roundCompleteHeader);
-  playRoundCompleteArpeggio();
+  if (extendedDaily) {
+    showDailyStreakCelebration(state.dailyStreak);
+  } else {
+    spawnParticleBurst(els.roundCompleteHeader);
+    playRoundCompleteArpeggio();
+  }
 }
 
 function startNextRound() {
@@ -991,6 +1112,12 @@ function initEvents() {
 
   els.openChartBtn.addEventListener('click', openChartModal);
   els.closeChartBtn.addEventListener('click', closeChartModal);
+  els.streakContinueBtn?.addEventListener('click', closeDailyStreakCelebration);
+  els.streakCelebration?.addEventListener('click', (e) => {
+    if (e.target === els.streakCelebration) {
+      closeDailyStreakCelebration();
+    }
+  });
 
   els.chartModal.addEventListener('click', (e) => {
     if (e.target === els.chartModal) {
@@ -999,6 +1126,14 @@ function initEvents() {
   });
 
   document.addEventListener('keydown', (e) => {
+    if (els.streakCelebration && !els.streakCelebration.hidden) {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') {
+        e.preventDefault();
+        closeDailyStreakCelebration();
+      }
+      return;
+    }
+
     if (!els.chartModal.hidden) {
       if (e.key === 'Escape') {
         e.preventDefault();

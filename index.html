@@ -38,7 +38,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/app.css?v=31">
+  <link rel="stylesheet" href="css/app.css?v=32">
 </head>
 <body>
   <div class="app-shell">
@@ -193,6 +193,29 @@
     </div>
   </div>
 
+  <div id="streak-celebration" class="streak-celebration" role="dialog" aria-modal="true" aria-labelledby="streak-celebration-title" hidden>
+    <div class="streak-celebration-card">
+      <div class="streak-flame-wrap" aria-hidden="true">
+        <div class="streak-flame-halo"></div>
+        <svg class="streak-flame-svg" width="84" height="84" viewBox="0 0 84 84" fill="none">
+          <path class="streak-flame-outer" d="M42 8C42 8 62 24 62 46C62 60 53 72 42 72C31 72 22 60 22 46C22 34 28 24 33 19C33 19 32 28 38 31C36 22 42 8 42 8Z" fill="#f97316"/>
+          <path class="streak-flame-inner" d="M42 30C42 30 52 39 52 50C52 58 47.5 64 42 64C36.5 64 32 58 32 50C32 42 38 35 42 30Z" fill="#fde047"/>
+        </svg>
+      </div>
+
+      <div class="streak-number-wrap">
+        <span id="streak-celebration-count" class="streak-celebration-count">1</span>
+      </div>
+
+      <h2 id="streak-celebration-title" class="streak-celebration-title">Day Streak!</h2>
+      <p id="streak-celebration-subtitle" class="streak-celebration-subtitle">You completed today's goal. Keep the momentum going.</p>
+
+      <div id="streak-week-strip" class="streak-week-strip" aria-hidden="true"></div>
+
+      <button type="button" id="streak-continue-btn" class="btn-primary streak-continue-btn">Continue</button>
+    </div>
+  </div>
+
   <div id="chart-modal" class="modal-backdrop" hidden>
     <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="chart-modal-title">
       <div class="modal-header">
@@ -216,6 +239,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/app.js?v=31"></script>
+  <script type="module" src="js/app.js?v=32"></script>
 </body>
 </html>
