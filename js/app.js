@@ -337,6 +337,18 @@ function createFeedbackSvg(isCorrect) {
 function renderSubject(question) {
   els.subject.innerHTML = '';
 
+  const primaryType = question.pokemon?.types?.[0] || question.targetTypes?.[0];
+  const typeColor = primaryType ? TYPE_COLORS[primaryType] : null;
+  if (typeColor) {
+    els.quizCard.style.setProperty('--type-bg', typeColor.bg);
+    els.quizCard.style.setProperty('--type-border', typeColor.border);
+    els.quizCard.style.setProperty('--type-text', typeColor.text);
+  } else {
+    els.quizCard.style.removeProperty('--type-bg');
+    els.quizCard.style.removeProperty('--type-border');
+    els.quizCard.style.removeProperty('--type-text');
+  }
+
   if (question.pokemon) {
     const { name, types, sprite } = question.pokemon;
 

@@ -1,15 +1,15 @@
 :root {
-  --ground: #f8f8f8;
+  --ground: #f5f6f8;
   --surface: #ffffff;
-  --raised: #eeeeee;
-  --border: #e6e6e6;
-  --rule: #f0f0f0;
-  --control: #d4d4d4;
-  --ink: #0a0a0a;
-  --muted: #6b6b6b;
-  --accent: #141414;
-  --accent-lip: #000000;
-  --focus: #1d5fbf;
+  --raised: #eceef2;
+  --border: #e4e7ec;
+  --rule: #f0f2f5;
+  --control: #cfd5df;
+  --ink: #0f172a;
+  --muted: #64748b;
+  --accent: #111827;
+  --accent-lip: #030712;
+  --focus: #2563eb;
 
   --positive: #2e7d32;
   --pill-positive-bg: #dcfae5;
@@ -125,10 +125,10 @@ button:focus-visible {
 }
 
 .mode-tab.is-active {
-  background-color: var(--surface);
-  color: var(--ink);
-  border-color: rgba(0, 0, 0, 0.06);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  background-color: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
 }
 
 .mode-tab:active {
@@ -406,15 +406,17 @@ button:focus-visible {
 /* Quiz Card */
 .quiz-card {
   position: relative;
-  background-color: var(--surface);
+  background: linear-gradient(180deg, var(--type-bg, #ffffff) 0%, #ffffff 110px);
   border: 1px solid var(--border);
+  border-bottom: 3px solid var(--control);
   border-radius: var(--radius-card);
   padding: 24px 26px 26px;
   display: flex;
   flex-direction: column;
   gap: 18px;
-  box-shadow: var(--shadow-card);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03), 0 14px 32px rgba(15, 23, 42, 0.05);
   overflow: visible;
+  transition: background 0.3s ease;
 }
 
 .quiz-card.is-shaking {
@@ -430,11 +432,11 @@ button:focus-visible {
 
 .quiz-body.is-exiting {
   opacity: 0;
-  transform: translateX(-24px);
+  transform: translateY(-6px) scale(0.985);
 }
 
 .quiz-body.is-entering {
-  animation: card-slide-in 0.26s var(--ease-spring) forwards;
+  animation: card-slide-in 0.28s var(--ease-spring) forwards;
 }
 
 .quiz-body[hidden] {
@@ -449,9 +451,17 @@ button:focus-visible {
 }
 
 .mode-label {
-  font-size: 12px;
-  color: var(--muted);
-  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background-color: var(--surface);
+  border: 1px solid var(--type-border, var(--border));
+  font-size: 11px;
+  color: var(--type-text, var(--muted));
+  font-weight: 600;
+  letter-spacing: 0.01em;
 }
 
 .shortcut-hint {
@@ -469,15 +479,16 @@ button:focus-visible {
 }
 
 .pokemon-artwork-wrap {
-  width: 88px;
-  height: 88px;
+  width: 96px;
+  height: 96px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle at 50% 60%, #ffffff 0%, var(--ground) 72%);
-  border: 1px solid var(--border);
-  border-radius: 14px;
+  background: radial-gradient(circle at 50% 55%, #ffffff 12%, var(--type-bg, var(--ground)) 100%);
+  border: 1.5px solid var(--type-border, var(--border));
+  border-radius: 18px;
+  box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.8), 0 4px 12px rgba(15, 23, 42, 0.05);
   overflow: hidden;
   animation: artwork-enter 0.3s var(--ease-spring);
 }
@@ -487,14 +498,14 @@ button:focus-visible {
 }
 
 .pokemon-artwork {
-  width: 74px;
-  height: 74px;
+  width: 80px;
+  height: 80px;
   object-fit: contain;
   display: block;
   opacity: 0;
   transform: scale(0.95);
   transition: opacity 0.22s ease, transform 0.28s var(--ease-spring);
-  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.08));
+  filter: drop-shadow(0 5px 10px rgba(15, 23, 42, 0.14));
 }
 
 .pokemon-artwork.is-loaded {
@@ -517,10 +528,10 @@ button:focus-visible {
 }
 
 .pokemon-name {
-  font-size: 20px;
-  font-weight: 500;
+  font-size: 22px;
+  font-weight: 600;
   color: var(--ink);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   line-height: 1.2;
 }
 
@@ -552,10 +563,10 @@ button:focus-visible {
 
 .question-prompt {
   margin: 0;
-  font-size: 19px;
-  font-weight: 500;
+  font-size: 20px;
+  font-weight: 600;
   color: var(--ink);
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
   line-height: 1.35;
 }
 
@@ -573,17 +584,17 @@ button:focus-visible {
   justify-content: space-between;
   gap: 10px;
   width: 100%;
-  min-height: 54px;
-  padding: 11px 14px;
+  min-height: 58px;
+  padding: 12px 15px;
   background-color: var(--surface);
-  border: 1px solid var(--border);
-  border-bottom: 3px solid var(--control);
-  border-radius: var(--radius-control);
+  border: 1.5px solid var(--border);
+  border-bottom: 3.5px solid var(--control);
+  border-radius: 12px;
   text-align: left;
   opacity: 0;
   transform: translateY(8px);
   animation: option-enter 0.24s var(--ease-out) forwards;
-  transition: opacity 0.12s ease, transform 0.1s ease, border-color 0.12s ease, background-color 0.12s ease;
+  transition: opacity 0.12s ease, transform 0.1s ease, border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
 }
 
 .option-btn:nth-child(1) { animation-delay: 0ms; }
@@ -593,8 +604,9 @@ button:focus-visible {
 
 .option-btn:hover:not(:disabled) {
   border-color: var(--control);
-  background-color: var(--ground);
-  transform: translateY(-1px);
+  background-color: #fafbfc;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
 }
 
 .option-btn:active:not(:disabled),
@@ -1168,11 +1180,11 @@ button:focus-visible {
 @keyframes card-slide-in {
   from {
     opacity: 0;
-    transform: translateX(24px);
+    transform: translateY(10px) scale(0.985);
   }
   to {
     opacity: 1;
-    transform: translateX(0);
+    transform: translateY(0) scale(1);
   }
 }
 
