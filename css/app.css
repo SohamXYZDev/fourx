@@ -586,15 +586,15 @@ button:focus-visible {
   width: 100%;
   min-height: 58px;
   padding: 12px 15px;
-  background-color: var(--surface);
-  border: 1.5px solid var(--border);
-  border-bottom: 3.5px solid var(--control);
+  background-color: var(--opt-bg, var(--surface));
+  border: 1.5px solid var(--opt-border, var(--border));
+  border-bottom: 3.5px solid var(--opt-border, var(--control));
   border-radius: 12px;
   text-align: left;
   opacity: 0;
   transform: translateY(8px);
   animation: option-enter 0.24s var(--ease-out) forwards;
-  transition: opacity 0.12s ease, transform 0.1s ease, border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+  transition: opacity 0.12s ease, transform 0.1s ease, border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
 }
 
 .option-btn:nth-child(1) { animation-delay: 0ms; }
@@ -603,8 +603,9 @@ button:focus-visible {
 .option-btn:nth-child(4) { animation-delay: 105ms; }
 
 .option-btn:hover:not(:disabled) {
-  border-color: var(--control);
-  background-color: #fafbfc;
+  border-color: var(--opt-border, var(--control));
+  background-color: var(--opt-bg, #fafbfc);
+  filter: brightness(0.975);
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
 }
@@ -633,12 +634,12 @@ button:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  background-color: var(--ground);
-  color: var(--muted);
+  border: 1px solid var(--opt-border, var(--border));
+  border-radius: 6px;
+  background-color: rgba(255, 255, 255, 0.72);
+  color: var(--opt-text, var(--muted));
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -651,8 +652,8 @@ button:focus-visible {
 
 .option-label {
   font-size: 14px;
-  font-weight: 500;
-  color: var(--ink);
+  font-weight: 600;
+  color: var(--opt-text, var(--ink));
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -660,7 +661,9 @@ button:focus-visible {
 
 .option-sublabel {
   font-size: 12px;
-  color: var(--muted);
+  font-weight: 500;
+  color: var(--opt-text, var(--muted));
+  opacity: 0.85;
 }
 
 .option-multiplier {

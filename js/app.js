@@ -498,6 +498,13 @@ async function renderQuestion({ animateSlide = false } = {}) {
     btn.className = 'option-btn';
     btn.dataset.index = String(idx);
 
+    const optColor = TYPE_COLORS[opt.sublabel];
+    if (optColor) {
+      btn.style.setProperty('--opt-bg', optColor.bg);
+      btn.style.setProperty('--opt-border', optColor.border);
+      btn.style.setProperty('--opt-text', optColor.text);
+    }
+
     const left = document.createElement('span');
     left.className = 'option-left';
 
