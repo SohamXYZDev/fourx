@@ -1,5 +1,5 @@
-import { TYPES, TYPE_COLORS, getEffectiveness } from '../data/type-chart.js?v=19';
-import { generateQuestion } from './quiz-engine.js?v=19';
+import { TYPES, TYPE_COLORS, getEffectiveness } from '../data/type-chart.js?v=20';
+import { generateQuestion } from './quiz-engine.js?v=20';
 
 const STORAGE_KEY = 'poketype_quiz_stats_v1';
 const SOUND_KEY = 'poketype_sound_v1';
@@ -305,14 +305,15 @@ function renderRoundProgress() {
   els.progressLabel.textContent = `${state.roundCount}/${ROUND_SIZE}`;
   if (els.progressTrack) {
     els.progressTrack.setAttribute('aria-valuenow', String(state.roundCount));
+    els.progressTrack.classList.remove('is-pulsing');
   }
   els.progressFill.classList.remove('is-advancing', 'is-full');
-  if (state.roundCount >= ROUND_SIZE) {
+  if (state.roundCount > 0) {
     void els.progressFill.offsetWidth;
-    els.progressFill.classList.add('is-full');
-  } else if (state.roundCount > 0) {
-    void els.progressFill.offsetWidth;
-    els.progressFill.classList.add('is-advancing');
+    els.progressFill.classList.add(state.roundCount >= ROUND_SIZE ? 'is-full' : 'is-advancing');
+    if (els.progressTrack) {
+      els.progressTrack.classList.add('is-pulsing');
+    }
   }
 }
 
