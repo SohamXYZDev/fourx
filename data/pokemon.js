@@ -1,7 +1,36 @@
 /**
  * Live PokéAPI fetcher (IDs 1..1025) with in-memory prefetch queue,
- * plus curated 54-Pokemon offline fallback roster and move pool.
+ * plus curated 54-Pokemon offline fallback roster and 527 real moves.
  */
+
+import { REAL_MOVES_BY_TYPE } from './moves.js';
+
+export { REAL_MOVES_BY_TYPE };
+
+export const MOVES_BY_TYPE = Object.fromEntries(
+  Object.entries(REAL_MOVES_BY_TYPE).map(([type, list]) => [
+    type,
+    list.map(([name]) => name),
+  ])
+);
+
+const DEFAULT_STATS = { hp: 80, atk: 85, def: 80, spa: 85, spd: 80, spe: 80 };
+
+function extractStats(rawStats) {
+  if (!Array.isArray(rawStats)) return { ...DEFAULT_STATS };
+  const map = {};
+  for (const s of rawStats) {
+    map[s.stat?.name] = s.base_stat;
+  }
+  return {
+    hp: map.hp ?? DEFAULT_STATS.hp,
+    atk: map.attack ?? DEFAULT_STATS.atk,
+    def: map.defense ?? DEFAULT_STATS.def,
+    spa: map['special-attack'] ?? DEFAULT_STATS.spa,
+    spd: map['special-defense'] ?? DEFAULT_STATS.spd,
+    spe: map.speed ?? DEFAULT_STATS.spe,
+  };
+}
 
 const spriteUrl = (id) =>
   `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
@@ -63,6 +92,7 @@ async function fetchPokemonById(id) {
       id: data.id,
       name: formatPokemonName(data.name),
       types,
+      stats: extractStats(data.stats),
       sprite,
     };
   } finally {
@@ -142,7 +172,8 @@ export async function fetchRandomPokemon(predicate = null) {
   prefetchPokemon();
   const pool = predicate ? POKEMON.filter(predicate) : POKEMON;
   const fallbackPool = pool.length > 0 ? pool : POKEMON;
-  return fallbackPool[Math.floor(Math.random() * fallbackPool.length)];
+  const chosen = fallbackPool[Math.floor(Math.random() * fallbackPool.length)];
+  return { ...chosen, stats: chosen.stats || { ...DEFAULT_STATS } };
 }
 
 export const POKEMON = [
@@ -204,24 +235,3 @@ export const POKEMON = [
   { id: 681, name: 'Aegislash', types: ['Steel', 'Ghost'], sprite: spriteUrl(681) },
   { id: 778, name: 'Mimikyu', types: ['Ghost', 'Fairy'], sprite: spriteUrl(778) },
 ];
-
-export const MOVES_BY_TYPE = {
-  Normal: ['Body Slam', 'Hyper Voice', 'Extreme Speed', 'Return'],
-  Fire: ['Flamethrower', 'Fire Blast', 'Flare Blitz', 'Heat Wave'],
-  Water: ['Surf', 'Hydro Pump', 'Scald', 'Waterfall'],
-  Electric: ['Thunderbolt', 'Thunder', 'Volt Switch', 'Wild Charge'],
-  Grass: ['Giga Drain', 'Energy Ball', 'Leaf Storm', 'Solar Beam'],
-  Ice: ['Ice Beam', 'Blizzard', 'Ice Shard', 'Icicle Crash'],
-  Fighting: ['Close Combat', 'Aura Sphere', 'Focus Blast', 'Drain Punch'],
-  Poison: ['Sludge Bomb', 'Sludge Wave', 'Poison Jab', 'Gunk Shot'],
-  Ground: ['Earthquake', 'Earth Power', 'Dig', 'High Horsepower'],
-  Flying: ['Brave Bird', 'Hurricane', 'Air Slash', 'Acrobatics'],
-  Psychic: ['Psychic', 'Psyshock', 'Zen Headbutt', 'Future Sight'],
-  Bug: ['U-turn', 'Bug Buzz', 'X-Scissor', 'Megahorn'],
-  Rock: ['Stone Edge', 'Rock Slide', 'Power Gem', 'Head Smash'],
-  Ghost: ['Shadow Ball', 'Shadow Claw', 'Hex', 'Poltergeist'],
-  Dragon: ['Dragon Claw', 'Draco Meteor', 'Outrage', 'Dragon Pulse'],
-  Dark: ['Crunch', 'Dark Pulse', 'Knock Off', 'Sucker Punch'],
-  Steel: ['Flash Cannon', 'Iron Head', 'Meteor Mash', 'Steel Beam'],
-  Fairy: ['Moonblast', 'Dazzling Gleam', 'Play Rough', 'Draining Kiss'],
-};

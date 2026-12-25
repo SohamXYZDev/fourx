@@ -1,5 +1,5 @@
 import { TYPES, getEffectiveness } from '../data/type-chart.js';
-import { MOVES_BY_TYPE, fetchRandomPokemon, prefetchPokemon } from '../data/pokemon.js';
+import { MOVES_BY_TYPE, REAL_MOVES_BY_TYPE, fetchRandomPokemon, prefetchPokemon } from '../data/pokemon.js';
 
 export const QUESTION_MODES = [
   { id: 'all', label: 'Mixed' },
@@ -7,9 +7,10 @@ export const QUESTION_MODES = [
   { id: 'dual-type', label: 'Dual Type' },
   { id: 'pokemon-moves', label: 'Pokemon + Moves' },
   { id: 'immunity-resist', label: 'Immunities' },
+  { id: 'battle-calc', label: 'Battle Calc' },
 ];
 
-const SUB_MODES = ['single-type', 'dual-type', 'pokemon-moves', 'immunity-resist'];
+const SUB_MODES = ['single-type', 'dual-type', 'pokemon-moves', 'immunity-resist', 'battle-calc'];
 const isDualType = (p) => p.types.length === 2;
 const hasImmunity = (p) => TYPES.some((atk) => getEffectiveness(atk, p.types).multiplier === 0);
 const hasQuadResist = (p) => TYPES.some((atk) => getEffectiveness(atk, p.types).multiplier === 0.25);
@@ -181,10 +182,109 @@ async function generateImmunityResistQuestion() {
   };
 }
 
+function calcLevel50Stat(base) {
+  return Math.floor(((2 * base + 31) * 50) / 100) + 5;
+}
+
+function calcRealDamage(attacker, defender, moveType, power, category) {
+  const atkBase = category === 'Physical' ? attacker.stats.atk : attacker.stats.spa;
+  const defBase = category === 'Physical' ? defender.stats.def : defender.stats.spd;
+  const atkStat = calcLevel50Stat(atkBase);
+  const defStat = calcLevel50Stat(defBase);
+
+  const baseDmg = Math.floor(Math.floor((22 * power * atkStat) / defStat) / 50) + 2;
+  const isStab = attacker.types.includes(moveType);
+  const stab = isStab ? 1.5 : 1;
+  const { multiplier: eff } = getEffectiveness(moveType, defender.types);
+
+  const afterStab = Math.floor(baseDmg * stab);
+  const damage = Math.floor(afterStab * eff);
+  return { damage, isStab, eff };
+}
+
+async function generateBattleCalcQuestion() {
+  const [attacker, defender] = await Promise.all([
+    fetchRandomPokemon(),
+    fetchRandomPokemon(),
+  ]);
+
+  const scoredTypes = scoreAttackTypes(defender.types);
+  const superEffectiveTypes = scoredTypes.filter((e) => e.multiplier >= 2).map((e) => e.type);
+  const neutralOrResistTypes = scoredTypes.filter((e) => e.multiplier > 0 && e.multiplier <= 1).map((e) => e.type);
+
+  let bestPack = null;
+  for (let attempt = 0; attempt < 12; attempt += 1) {
+    const pickedTypes = new Set();
+    // Include at least 1 STAB type and 1 super-effective type when available so STAB vs SE tradeoffs happen
+    if (attacker.types.length > 0) {
+      pickedTypes.add(pickRandom(attacker.types));
+    }
+    if (superEffectiveTypes.length > 0) {
+      pickedTypes.add(pickRandom(superEffectiveTypes));
+    }
+    while (pickedTypes.size < 4) {
+      const pool = neutralOrResistTypes.length > 0 && Math.random() < 0.7 ? neutralOrResistTypes : TYPES;
+      pickedTypes.add(pickRandom(pool));
+    }
+
+    const candidates = Array.from(pickedTypes).map((moveType) => {
+      const pool = REAL_MOVES_BY_TYPE[moveType];
+      const [name, power, category] = pickRandom(pool);
+      const { damage, isStab, eff } = calcRealDamage(attacker, defender, moveType, power, category);
+      return { name, moveType, power, category, damage, isStab, eff };
+    });
+
+    const maxDmg = Math.max(...candidates.map((c) => c.damage));
+    const winners = candidates.filter((c) => c.damage === maxDmg);
+    if (maxDmg > 0 && winners.length === 1) {
+      bestPack = { candidates, winner: winners[0] };
+      break;
+    }
+  }
+
+  if (!bestPack) {
+    return generatePokemonMovesQuestion();
+  }
+
+  const { candidates, winner } = bestPack;
+  const options = shuffle(candidates).map((c) => ({
+    id: c.name,
+    label: c.name,
+    sublabel: c.moveType,
+    metaLabel: `${c.moveType} · ${c.category} · ${c.power} BP`,
+    multiplier: c.eff,
+    resultBadge: `${c.damage} dmg · ${c.eff}x`,
+    isCorrect: c.name === winner.name,
+  }));
+
+  const parts = [`${winner.power} BP`, winner.category];
+  if (winner.isStab) parts.push('STAB 1.5x');
+  parts.push(`${winner.eff}x`);
+
+  return {
+    prompt: `Which move deals the most damage to ${defender.name}?`,
+    modeLabel: 'Battle calc (Lv. 50)',
+    pokemon: null,
+    attacker: {
+      ...attacker,
+      lv50Atk: calcLevel50Stat(attacker.stats.atk),
+      lv50Spa: calcLevel50Stat(attacker.stats.spa),
+    },
+    defender: {
+      ...defender,
+      lv50Def: calcLevel50Stat(defender.stats.def),
+      lv50Spd: calcLevel50Stat(defender.stats.spd),
+    },
+    targetTypes: attacker.types,
+    options,
+    explanation: `${winner.name} (${parts.join(' · ')}) deals ${winner.damage} dmg to ${defender.name}.`,
+  };
+}
+
 /**
  * Generates a randomized quiz question with 4 distinct options and a unique winner.
  * Fetches live Pokemon (1..1025) from PokeAPI with prefetching and offline fallback.
- * @param {'all'|'single-type'|'dual-type'|'pokemon-moves'|'immunity-resist'} [mode='all']
+ * @param {'all'|'single-type'|'dual-type'|'pokemon-moves'|'immunity-resist'|'battle-calc'} [mode='all']
  */
 export async function generateQuestion(mode = 'all') {
   prefetchPokemon();
@@ -199,6 +299,8 @@ export async function generateQuestion(mode = 'all') {
       return generatePokemonMovesQuestion();
     case 'immunity-resist':
       return generateImmunityResistQuestion();
+    case 'battle-calc':
+      return generateBattleCalcQuestion();
     default:
       return generateSingleTypeQuestion();
   }

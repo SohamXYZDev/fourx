@@ -334,10 +334,78 @@ function createFeedbackSvg(isCorrect) {
   return `<svg width="16" height="16" viewBox="0 0 18 18" fill="none"><path class="feedback-svg-stroke" d="M5 5L13 13M13 5L5 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
 }
 
+function createPokemonArtwork(name, sprite, id = '') {
+  const artWrap = document.createElement('div');
+  artWrap.className = 'pokemon-artwork-wrap';
+  if (id) artWrap.id = id;
+
+  const img = document.createElement('img');
+  img.className = 'pokemon-artwork';
+  img.src = sprite;
+  img.alt = name;
+  img.loading = 'eager';
+  img.width = 72;
+  img.height = 72;
+  if (img.complete) {
+    img.classList.add('is-loaded');
+  } else {
+    img.addEventListener('load', () => img.classList.add('is-loaded'), { once: true });
+  }
+  img.addEventListener('error', () => {
+    artWrap.innerHTML = '';
+    const fallback = document.createElement('span');
+    fallback.className = 'pokemon-fallback';
+    fallback.textContent = name.slice(0, 3);
+    artWrap.appendChild(fallback);
+  });
+
+  artWrap.appendChild(img);
+  return artWrap;
+}
+
+function createBattleSide(mon, roleLabel, statText) {
+  const side = document.createElement('div');
+  side.className = 'battle-side';
+
+  const artWrap = createPokemonArtwork(mon.name, mon.sprite);
+  const info = document.createElement('div');
+  info.className = 'subject-info';
+
+  const role = document.createElement('span');
+  role.className = 'battle-role';
+  role.textContent = roleLabel;
+
+  const nameEl = document.createElement('div');
+  nameEl.className = 'pokemon-name battle-name';
+  nameEl.textContent = mon.name;
+
+  const badgeRow = document.createElement('div');
+  badgeRow.className = 'type-badge-row';
+  for (const t of mon.types) {
+    badgeRow.appendChild(createTypeBadge(t));
+  }
+
+  const statsEl = document.createElement('span');
+  statsEl.className = 'battle-stats';
+  statsEl.textContent = statText;
+
+  info.appendChild(role);
+  info.appendChild(nameEl);
+  info.appendChild(badgeRow);
+  info.appendChild(statsEl);
+
+  side.appendChild(artWrap);
+  side.appendChild(info);
+  return side;
+}
+
 function renderSubject(question) {
   els.subject.innerHTML = '';
 
-  const primaryType = question.pokemon?.types?.[0] || question.targetTypes?.[0];
+  const primaryType =
+    question.attacker?.types?.[0] ||
+    question.pokemon?.types?.[0] ||
+    question.targetTypes?.[0];
   const typeColor = primaryType ? TYPE_COLORS[primaryType] : null;
   if (typeColor) {
     els.quizCard.style.setProperty('--type-bg', typeColor.bg);
@@ -349,34 +417,37 @@ function renderSubject(question) {
     els.quizCard.style.removeProperty('--type-text');
   }
 
+  if (question.attacker && question.defender) {
+    const matchup = document.createElement('div');
+    matchup.className = 'battle-matchup';
+    matchup.appendChild(
+      createBattleSide(
+        question.attacker,
+        'Your attacker',
+        `Atk ${question.attacker.lv50Atk} · SpA ${question.attacker.lv50Spa}`
+      )
+    );
+
+    const vs = document.createElement('span');
+    vs.className = 'battle-vs';
+    vs.textContent = 'VS';
+    matchup.appendChild(vs);
+
+    matchup.appendChild(
+      createBattleSide(
+        question.defender,
+        'Opponent',
+        `Def ${question.defender.lv50Def} · SpD ${question.defender.lv50Spd}`
+      )
+    );
+
+    els.subject.appendChild(matchup);
+    return;
+  }
+
   if (question.pokemon) {
     const { name, types, sprite } = question.pokemon;
-
-    const artWrap = document.createElement('div');
-    artWrap.className = 'pokemon-artwork-wrap';
-    artWrap.id = 'pokemon-artwork-wrap';
-
-    const img = document.createElement('img');
-    img.className = 'pokemon-artwork';
-    img.src = sprite;
-    img.alt = name;
-    img.loading = 'eager';
-    img.width = 72;
-    img.height = 72;
-    if (img.complete) {
-      img.classList.add('is-loaded');
-    } else {
-      img.addEventListener('load', () => img.classList.add('is-loaded'), { once: true });
-    }
-    img.addEventListener('error', () => {
-      artWrap.innerHTML = '';
-      const fallback = document.createElement('span');
-      fallback.className = 'pokemon-fallback';
-      fallback.textContent = name.slice(0, 3);
-      artWrap.appendChild(fallback);
-    });
-
-    artWrap.appendChild(img);
+    const artWrap = createPokemonArtwork(name, sprite, 'pokemon-artwork-wrap');
 
     const info = document.createElement('div');
     info.className = 'subject-info';
@@ -520,10 +591,11 @@ async function renderQuestion({ animateSlide = false } = {}) {
     label.textContent = opt.label;
     textWrap.appendChild(label);
 
-    if (opt.sublabel && opt.sublabel !== opt.label) {
+    const sublabelText = opt.metaLabel || (opt.sublabel && opt.sublabel !== opt.label ? opt.sublabel : '');
+    if (sublabelText) {
       const sublabel = document.createElement('span');
       sublabel.className = 'option-sublabel';
-      sublabel.textContent = opt.sublabel;
+      sublabel.textContent = sublabelText;
       textWrap.appendChild(sublabel);
     }
 
@@ -532,7 +604,7 @@ async function renderQuestion({ animateSlide = false } = {}) {
 
     const mult = document.createElement('span');
     mult.className = 'option-multiplier';
-    mult.textContent = formatMultiplier(opt.multiplier);
+    mult.textContent = opt.resultBadge || formatMultiplier(opt.multiplier);
     mult.hidden = true;
 
     btn.appendChild(left);
@@ -631,7 +703,7 @@ function handleSelect(selectedIdx) {
   els.feedbackIcon.className = `feedback-icon ${isCorrect ? 'is-positive' : 'is-negative'}`;
   els.feedbackPill.textContent = isCorrect ? 'Correct' : 'Incorrect';
   els.feedbackPill.className = `feedback-pill ${isCorrect ? 'is-positive' : 'is-negative'}`;
-  els.feedbackMultiplier.textContent = formatMultiplier(correctOpt.multiplier);
+  els.feedbackMultiplier.textContent = correctOpt.resultBadge || formatMultiplier(correctOpt.multiplier);
   if (earnedXp > 0) {
     els.feedbackXp.textContent = `+${earnedXp} XP`;
     els.feedbackXp.hidden = false;
