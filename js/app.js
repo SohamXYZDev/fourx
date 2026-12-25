@@ -1,6 +1,6 @@
-import { TYPES, TYPE_COLORS, getEffectiveness } from '../data/type-chart.js?v=33';
-import { generateQuestion } from './quiz-engine.js?v=33';
-import { playTypeAttackEffect } from './type-vfx.js?v=33';
+import { TYPES, TYPE_COLORS, getEffectiveness } from '../data/type-chart.js?v=34';
+import { generateQuestion } from './quiz-engine.js?v=34';
+import { playTypeAttackEffect } from './type-vfx.js?v=34';
 
 const STORAGE_KEY = 'poketype_quiz_stats_v1';
 const SOUND_KEY = 'poketype_sound_v1';
@@ -51,6 +51,7 @@ const els = {
   progressFill: document.getElementById('round-progress-fill'),
   progressLabel: document.getElementById('round-progress-label'),
   comboBadge: document.getElementById('combo-badge'),
+  roundCounter: document.getElementById('round-counter'),
   subject: document.getElementById('question-subject'),
   prompt: document.getElementById('question-prompt'),
   optionsGrid: document.getElementById('options-grid'),
@@ -628,6 +629,9 @@ async function renderQuestion({ animateSlide = false } = {}) {
   els.nextBtn.disabled = false;
 
   animateCardHeight(() => {
+    if (els.roundCounter) {
+      els.roundCounter.textContent = `${Math.min(state.roundCount + 1, ROUND_SIZE)} / ${ROUND_SIZE}`;
+    }
     els.prompt.textContent = q.prompt;
     renderSubject(q);
 
