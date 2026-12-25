@@ -67,9 +67,8 @@ button:focus-visible {
 
 /* Top bar */
 .topbar {
-  background-color: var(--accent);
-  border-bottom: 1px solid var(--accent-lip);
-  color: #ffffff;
+  background: linear-gradient(180deg, #e6edfc 0%, #ffffff 100%);
+  border-bottom: 1px solid #d8e1f5;
 }
 
 .topbar-inner {
@@ -87,7 +86,7 @@ button:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: #ffffff;
+  color: var(--ink);
   font-weight: 600;
   font-size: 15px;
   letter-spacing: -0.01em;
@@ -96,7 +95,7 @@ button:focus-visible {
 .brand-mark {
   display: block;
   flex-shrink: 0;
-  color: #ffffff;
+  color: var(--ink);
 }
 
 .mode-tabs {
@@ -104,8 +103,8 @@ button:focus-visible {
   align-items: center;
   gap: 2px;
   padding: 3px;
-  background-color: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background-color: rgba(255, 255, 255, 0.78);
+  border: 1px solid var(--border);
   border-radius: 10px;
   flex-wrap: wrap;
 }
@@ -116,21 +115,21 @@ button:focus-visible {
   border: 1px solid transparent;
   border-radius: 7px;
   background: transparent;
-  color: rgba(255, 255, 255, 0.74);
+  color: var(--muted);
   font-size: 13px;
   font-weight: 500;
   transition: transform 0.12s ease, background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .mode-tab:hover {
-  color: #ffffff;
+  color: var(--ink);
 }
 
 .mode-tab.is-active {
-  background-color: #ffffff;
-  color: var(--accent);
-  border-color: #ffffff;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+  background-color: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
 }
 
 .mode-tab:active {
@@ -141,18 +140,6 @@ button:focus-visible {
   display: flex;
   align-items: center;
   gap: 8px;
-}
-
-.topbar .btn-secondary {
-  background-color: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.18);
-  border-bottom-color: rgba(0, 0, 0, 0.45);
-  color: #ffffff;
-}
-
-.topbar .btn-secondary:hover {
-  background-color: rgba(255, 255, 255, 0.16);
-  border-color: rgba(255, 255, 255, 0.28);
 }
 
 /* Sticky Lesson Header */
