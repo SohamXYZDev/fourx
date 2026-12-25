@@ -1,5 +1,6 @@
-import { TYPES, TYPE_COLORS, getEffectiveness } from '../data/type-chart.js?v=26';
-import { generateQuestion } from './quiz-engine.js?v=26';
+import { TYPES, TYPE_COLORS, getEffectiveness } from '../data/type-chart.js?v=27';
+import { generateQuestion } from './quiz-engine.js?v=27';
+import { playTypeAttackEffect } from './type-vfx.js?v=27';
 
 const STORAGE_KEY = 'poketype_quiz_stats_v1';
 const SOUND_KEY = 'poketype_sound_v1';
@@ -733,18 +734,19 @@ function handleSelect(selectedIdx) {
   renderRoundProgress(earnedXp > 0, leveledUp);
 
   const artWrap = document.getElementById('pokemon-artwork-wrap');
-  const attackerArt = document.getElementById('battle-attacker-art');
   const defenderArt = document.getElementById('battle-defender-art');
-  if (isCorrect && attackerArt && defenderArt) {
-    attackerArt.classList.remove('is-attacking');
+  if (isCorrect && defenderArt) {
     defenderArt.classList.remove('is-hit');
-    void attackerArt.offsetWidth;
-    attackerArt.classList.add('is-attacking');
+    void defenderArt.offsetWidth;
     defenderArt.classList.add('is-hit');
+    playTypeAttackEffect(defenderArt, correctOpt.sublabel);
   } else if (isCorrect && artWrap) {
     artWrap.classList.remove('is-celebrating');
     void artWrap.offsetWidth;
     artWrap.classList.add('is-celebrating');
+    if (correctOpt.sublabel) {
+      playTypeAttackEffect(artWrap, correctOpt.sublabel);
+    }
   } else if (!isCorrect) {
     els.quizCard.classList.remove('is-shaking');
     void els.quizCard.offsetWidth;

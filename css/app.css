@@ -487,6 +487,7 @@ button:focus-visible {
 }
 
 .pokemon-artwork-wrap {
+  position: relative;
   width: 96px;
   height: 96px;
   flex-shrink: 0;
@@ -505,12 +506,94 @@ button:focus-visible {
   animation: artwork-bounce 0.44s var(--ease-spring);
 }
 
-.pokemon-artwork-wrap.is-attacking {
-  animation: artwork-lunge 0.36s var(--ease-spring);
+.pokemon-artwork-wrap.is-hit {
+  animation: artwork-hit 0.42s ease;
 }
 
-.pokemon-artwork-wrap.is-hit {
-  animation: artwork-hit 0.36s ease;
+/* Type Attack VFX Overlay */
+.type-vfx {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, var(--vfx-glow, rgba(255, 255, 255, 0.35)) 0%, transparent 72%);
+  animation: vfx-fade 0.65s var(--ease-out) forwards;
+}
+
+.type-vfx svg {
+  width: 86%;
+  height: 86%;
+  overflow: visible;
+}
+
+.type-vfx .vfx-ring {
+  transform-origin: center;
+  animation: vfx-ring-expand 0.55s var(--ease-out) forwards;
+}
+
+.type-vfx .vfx-ring-2 {
+  animation-delay: 0.08s;
+}
+
+.type-vfx .vfx-slash {
+  stroke-dasharray: 90;
+  stroke-dashoffset: 90;
+  animation: vfx-slash-draw 0.34s var(--ease-out) forwards;
+}
+
+.type-vfx .vfx-slash-2 {
+  animation-delay: 0.08s;
+}
+
+.type-vfx .vfx-bolt,
+.type-vfx .vfx-beam {
+  transform-origin: center;
+  animation: vfx-zap-flash 0.45s ease forwards;
+}
+
+.type-vfx .vfx-flame,
+.type-vfx .vfx-spike {
+  transform-origin: bottom center;
+  animation: vfx-rise-pop 0.5s var(--ease-spring) forwards;
+}
+
+.type-vfx .vfx-flame-2,
+.type-vfx .vfx-spike-2 {
+  animation-delay: 0.06s;
+}
+
+.type-vfx .vfx-shard,
+.type-vfx .vfx-burst,
+.type-vfx .vfx-star,
+.type-vfx .vfx-wisp {
+  transform-origin: center;
+  animation: vfx-pop-spin 0.52s var(--ease-spring) forwards;
+}
+
+.type-vfx .vfx-bubble,
+.type-vfx .vfx-drop,
+.type-vfx .vfx-spark,
+.type-vfx .vfx-leaf {
+  transform-origin: center;
+  animation: vfx-float-out 0.55s var(--ease-out) forwards;
+}
+
+.type-vfx .vfx-rock {
+  transform-origin: center;
+  animation: vfx-rock-drop 0.48s var(--ease-out) forwards;
+}
+
+.type-vfx .vfx-fang {
+  transform-origin: top center;
+  animation: vfx-bite-top 0.42s var(--ease-spring) forwards;
+}
+
+.type-vfx .vfx-fang-bottom {
+  transform-origin: bottom center;
+  animation: vfx-bite-bottom 0.42s var(--ease-spring) forwards;
 }
 
 .pokemon-artwork {
@@ -1311,17 +1394,73 @@ button:focus-visible {
   100% { transform: scale(1); }
 }
 
-@keyframes artwork-lunge {
-  0% { transform: translateX(0) scale(1); }
-  35% { transform: translateX(9px) scale(1.07); }
-  100% { transform: translateX(0) scale(1); }
-}
-
 @keyframes artwork-hit {
   0% { transform: translateX(0); filter: brightness(1); }
-  25% { transform: translateX(6px) rotate(2deg); filter: brightness(1.18); }
-  55% { transform: translateX(-4px) rotate(-1.5deg); filter: brightness(0.92); }
-  100% { transform: translateX(0); filter: brightness(1); }
+  22% { transform: translateX(5px) scale(0.96); filter: brightness(1.16); }
+  50% { transform: translateX(-4px) scale(0.98); filter: brightness(0.95); }
+  100% { transform: translateX(0) scale(1); filter: brightness(1); }
+}
+
+@keyframes vfx-fade {
+  0% { opacity: 0; }
+  18% { opacity: 1; }
+  75% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes vfx-ring-expand {
+  0% { transform: scale(0.3); opacity: 1; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+
+@keyframes vfx-slash-draw {
+  0% { stroke-dashoffset: 90; opacity: 1; }
+  70% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+@keyframes vfx-zap-flash {
+  0% { opacity: 0; transform: scale(0.75); }
+  20% { opacity: 1; transform: scale(1.1); }
+  40% { opacity: 0.35; }
+  60% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.05); }
+}
+
+@keyframes vfx-rise-pop {
+  0% { transform: scaleY(0.2) translateY(10px); opacity: 0; }
+  45% { transform: scaleY(1.1) translateY(-2px); opacity: 1; }
+  100% { transform: scaleY(0.9) translateY(-6px); opacity: 0; }
+}
+
+@keyframes vfx-pop-spin {
+  0% { transform: scale(0.35) rotate(-18deg); opacity: 0; }
+  45% { transform: scale(1.12) rotate(4deg); opacity: 1; }
+  100% { transform: scale(1.25) rotate(12deg); opacity: 0; }
+}
+
+@keyframes vfx-float-out {
+  0% { transform: scale(0.4) translateY(6px); opacity: 0; }
+  45% { transform: scale(1.15) translateY(-4px); opacity: 1; }
+  100% { transform: scale(0.8) translateY(-12px); opacity: 0; }
+}
+
+@keyframes vfx-rock-drop {
+  0% { transform: translateY(-16px) scale(0.8); opacity: 0; }
+  45% { transform: translateY(2px) scale(1.05); opacity: 1; }
+  100% { transform: translateY(6px) scale(0.95); opacity: 0; }
+}
+
+@keyframes vfx-bite-top {
+  0% { transform: translateY(-12px); opacity: 0; }
+  45% { transform: translateY(5px); opacity: 1; }
+  100% { transform: translateY(0); opacity: 0; }
+}
+
+@keyframes vfx-bite-bottom {
+  0% { transform: translateY(12px); opacity: 0; }
+  45% { transform: translateY(-5px); opacity: 1; }
+  100% { transform: translateY(0); opacity: 0; }
 }
 
 @keyframes track-pop {
