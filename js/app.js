@@ -1,5 +1,5 @@
-import { TYPES, TYPE_COLORS, getEffectiveness } from '../data/type-chart.js?v=24';
-import { generateQuestion } from './quiz-engine.js?v=24';
+import { TYPES, TYPE_COLORS, getEffectiveness } from '../data/type-chart.js?v=25';
+import { generateQuestion } from './quiz-engine.js?v=25';
 
 const STORAGE_KEY = 'poketype_quiz_stats_v1';
 const SOUND_KEY = 'poketype_sound_v1';

@@ -1,5 +1,5 @@
-import { TYPES, getEffectiveness } from '../data/type-chart.js?v=24';
-import { REAL_MOVES_BY_TYPE, fetchRandomPokemon, prefetchPokemon } from '../data/pokemon.js?v=24';
+import { TYPES, getEffectiveness } from '../data/type-chart.js?v=25';
+import { REAL_MOVES_BY_TYPE, fetchRandomPokemon, prefetchPokemon } from '../data/pokemon.js?v=25';
 
 export const QUESTION_MODES = [
   { id: 'all', label: 'Mixed' },
@@ -131,20 +131,9 @@ async function generatePokemonMovesQuestion() {
     };
   }
 
-  const otherTypes = scored.filter((entry) => entry.multiplier > 0 && entry.multiplier < 2);
-
   let bestPack = null;
   for (let attempt = 0; attempt < 12; attempt += 1) {
-    const picked = [];
-    if (superTypes.length > 0) {
-      picked.push(pickRandom(superTypes));
-    }
-    const remainingPool = shuffle([...superTypes, ...otherTypes]).filter(
-      (entry) => !picked.some((p) => p.type === entry.type)
-    );
-    while (picked.length < 4 && remainingPool.length > 0) {
-      picked.push(remainingPool.shift());
-    }
+    const picked = shuffle(scored).slice(0, 4);
 
     const candidates = picked.map((entry) => {
       const [moveName, power] = pickRandom(REAL_MOVES_BY_TYPE[entry.type]);
@@ -269,26 +258,11 @@ async function generateBattleCalcQuestion() {
     fetchRandomPokemon(),
   ]);
 
-  const scoredTypes = scoreAttackTypes(defender.types);
-  const superEffectiveTypes = scoredTypes.filter((e) => e.multiplier >= 2).map((e) => e.type);
-  const neutralOrResistTypes = scoredTypes.filter((e) => e.multiplier > 0 && e.multiplier <= 1).map((e) => e.type);
-
   let bestPack = null;
   for (let attempt = 0; attempt < 12; attempt += 1) {
-    const pickedTypes = new Set();
-    // Include at least 1 STAB type and 1 super-effective type when available so STAB vs SE tradeoffs happen
-    if (attacker.types.length > 0) {
-      pickedTypes.add(pickRandom(attacker.types));
-    }
-    if (superEffectiveTypes.length > 0) {
-      pickedTypes.add(pickRandom(superEffectiveTypes));
-    }
-    while (pickedTypes.size < 4) {
-      const pool = neutralOrResistTypes.length > 0 && Math.random() < 0.7 ? neutralOrResistTypes : TYPES;
-      pickedTypes.add(pickRandom(pool));
-    }
+    const pickedTypes = shuffle(TYPES).slice(0, 4);
 
-    const candidates = Array.from(pickedTypes).map((moveType) => {
+    const candidates = pickedTypes.map((moveType) => {
       const pool = REAL_MOVES_BY_TYPE[moveType];
       const [name, power, category] = pickRandom(pool);
       const { damage, isStab, eff } = calcRealDamage(attacker, defender, moveType, power, category);
