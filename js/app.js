@@ -1,5 +1,5 @@
-import { TYPES, TYPE_COLORS, getEffectiveness } from '../data/type-chart.js?v=14';
-import { generateQuestion } from './quiz-engine.js?v=14';
+import { TYPES, TYPE_COLORS, getEffectiveness } from '../data/type-chart.js?v=15';
+import { generateQuestion } from './quiz-engine.js?v=15';
 
 const STORAGE_KEY = 'poketype_quiz_stats_v1';
 const SOUND_KEY = 'poketype_sound_v1';
@@ -407,15 +407,14 @@ function renderSubject(question) {
     question.pokemon?.types?.[0] ||
     question.targetTypes?.[0];
   const typeColor = primaryType ? TYPE_COLORS[primaryType] : null;
-  const root = document.documentElement;
   if (typeColor) {
-    root.style.setProperty('--type-bg', typeColor.bg);
-    root.style.setProperty('--type-border', typeColor.border);
-    root.style.setProperty('--type-text', typeColor.text);
+    els.quizCard.style.setProperty('--type-bg', typeColor.bg);
+    els.quizCard.style.setProperty('--type-border', typeColor.border);
+    els.quizCard.style.setProperty('--type-text', typeColor.text);
   } else {
-    root.style.removeProperty('--type-bg');
-    root.style.removeProperty('--type-border');
-    root.style.removeProperty('--type-text');
+    els.quizCard.style.removeProperty('--type-bg');
+    els.quizCard.style.removeProperty('--type-border');
+    els.quizCard.style.removeProperty('--type-text');
   }
 
   if (question.attacker && question.defender) {
