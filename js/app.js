@@ -1,5 +1,5 @@
-import { TYPES, TYPE_COLORS, getEffectiveness } from '../data/type-chart.js?v=17';
-import { generateQuestion } from './quiz-engine.js?v=17';
+import { TYPES, TYPE_COLORS, getEffectiveness } from '../data/type-chart.js?v=18';
+import { generateQuestion } from './quiz-engine.js?v=18';
 
 const STORAGE_KEY = 'poketype_quiz_stats_v1';
 const SOUND_KEY = 'poketype_sound_v1';
@@ -50,7 +50,6 @@ const els = {
   progressFill: document.getElementById('round-progress-fill'),
   progressLabel: document.getElementById('round-progress-label'),
   comboBadge: document.getElementById('combo-badge'),
-  modeLabel: document.getElementById('question-mode-label'),
   subject: document.getElementById('question-subject'),
   prompt: document.getElementById('question-prompt'),
   optionsGrid: document.getElementById('options-grid'),
@@ -533,7 +532,6 @@ async function renderQuestion({ animateSlide = false } = {}) {
       : Promise.resolve();
 
   if (!state.currentQuestion) {
-    els.modeLabel.textContent = 'Loading';
     els.prompt.textContent = 'Loading question...';
   }
 
@@ -545,7 +543,6 @@ async function renderQuestion({ animateSlide = false } = {}) {
     if (seq !== state.requestSeq) return;
     state.loading = false;
     els.quizBody.classList.remove('is-exiting');
-    els.modeLabel.textContent = 'Error';
     els.prompt.textContent = 'Could not load question. Try again.';
     els.optionsGrid.innerHTML = '';
     els.nextBtn.disabled = false;
@@ -557,7 +554,6 @@ async function renderQuestion({ animateSlide = false } = {}) {
   state.currentQuestion = q;
   els.nextBtn.disabled = false;
 
-  els.modeLabel.textContent = q.modeLabel || 'Type matchup';
   els.prompt.textContent = q.prompt;
   renderSubject(q);
 
