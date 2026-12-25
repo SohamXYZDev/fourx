@@ -1217,10 +1217,28 @@ button:focus-visible {
 .streak-flame-svg {
   position: relative;
   z-index: 1;
-  filter: drop-shadow(0 8px 18px rgba(249, 115, 22, 0.35));
+  filter: drop-shadow(0 10px 22px rgba(249, 115, 22, 0.42));
   transform-origin: bottom center;
-  animation: streak-flame-ignite 0.6s var(--ease-spring) forwards, streak-flame-flicker 1.8s 0.6s ease-in-out infinite;
+  animation: streak-flame-ignite 0.62s var(--ease-spring) forwards, streak-flame-flicker 1.25s 0.62s ease-in-out infinite;
 }
+
+.streak-flame-mid {
+  transform-origin: 42px 66px;
+  animation: streak-inner-dance 1.05s ease-in-out infinite alternate;
+}
+
+.streak-flame-inner {
+  transform-origin: 42px 64px;
+  animation: streak-inner-dance 0.85s 0.15s ease-in-out infinite alternate-reverse;
+}
+
+.streak-ember {
+  transform-origin: center;
+  animation: streak-ember-rise 1.4s ease-out infinite;
+}
+
+.streak-ember-2 { animation-delay: 0.45s; }
+.streak-ember-3 { animation-delay: 0.9s; }
 
 .streak-number-wrap {
   margin-top: 2px;
@@ -1651,9 +1669,21 @@ button:focus-visible {
 }
 
 @keyframes streak-flame-flicker {
-  0%, 100% { transform: scale(1) rotate(0deg); }
-  35% { transform: scale(1.04, 1.07) rotate(-1.5deg); }
-  70% { transform: scale(0.98, 1.03) rotate(1.5deg); }
+  0%, 100% { transform: scale(1, 1) rotate(0deg); }
+  25% { transform: scale(1.06, 1.09) rotate(-2.5deg); }
+  50% { transform: scale(0.97, 1.04) rotate(2deg); }
+  75% { transform: scale(1.05, 0.98) rotate(-1.5deg); }
+}
+
+@keyframes streak-inner-dance {
+  0% { transform: scale(0.96, 0.95) skewX(-2deg); }
+  100% { transform: scale(1.06, 1.08) skewX(2.5deg); }
+}
+
+@keyframes streak-ember-rise {
+  0% { opacity: 0; transform: translateY(10px) scale(0.5); }
+  30% { opacity: 1; transform: translateY(0) scale(1.1); }
+  100% { opacity: 0; transform: translateY(-16px) scale(0.35); }
 }
 
 @keyframes streak-halo-pulse {
