@@ -1,6 +1,6 @@
-import { TYPES, TYPE_COLORS, getEffectiveness } from '../data/type-chart.js?v=29';
-import { generateQuestion } from './quiz-engine.js?v=29';
-import { playTypeAttackEffect } from './type-vfx.js?v=29';
+import { TYPES, TYPE_COLORS, getEffectiveness } from '../data/type-chart.js?v=30';
+import { generateQuestion } from './quiz-engine.js?v=30';
+import { playTypeAttackEffect } from './type-vfx.js?v=30';
 
 const STORAGE_KEY = 'poketype_quiz_stats_v1';
 const SOUND_KEY = 'poketype_sound_v1';
@@ -329,15 +329,11 @@ function renderRoundProgress(xpGained = false, leveledUp = false) {
   if (els.progressTrack) {
     els.progressTrack.setAttribute('aria-valuemax', String(neededXp));
     els.progressTrack.setAttribute('aria-valuenow', String(currentXp));
-    els.progressTrack.classList.remove('is-pulsing');
   }
   els.progressFill.classList.remove('is-advancing', 'is-full');
   if (xpGained || leveledUp) {
     void els.progressFill.offsetWidth;
     els.progressFill.classList.add(leveledUp ? 'is-full' : 'is-advancing');
-    if (els.progressTrack) {
-      els.progressTrack.classList.add('is-pulsing');
-    }
   }
 }
 
