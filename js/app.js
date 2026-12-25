@@ -1,6 +1,6 @@
-import { TYPES, TYPE_COLORS, getEffectiveness } from '../data/type-chart.js?v=37';
-import { generateQuestion } from './quiz-engine.js?v=37';
-import { playTypeAttackEffect } from './type-vfx.js?v=37';
+import { TYPES, TYPE_COLORS, getEffectiveness } from '../data/type-chart.js?v=38';
+import { generateQuestion } from './quiz-engine.js?v=38';
+import { playTypeAttackEffect } from './type-vfx.js?v=38';
 
 const STORAGE_KEY = 'poketype_quiz_stats_v1';
 const SOUND_KEY = 'poketype_sound_v1';
@@ -813,7 +813,7 @@ function spawnStreakConfetti() {
   if (prefersReduced || !els.streakCelebration) return;
   const cx = window.innerWidth / 2;
   const cy = window.innerHeight / 2 - 60;
-  const palette = ['#f97316', '#fde047', '#2563eb', '#22c55e', '#fb923c'];
+  const palette = ['#2563eb', '#111827', '#2e7d32', '#f97316', '#3b82f6'];
 
   const burst = document.createElement('div');
   burst.className = 'particle-burst';
