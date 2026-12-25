@@ -1,5 +1,5 @@
-import { TYPES, TYPE_COLORS, getEffectiveness } from '../data/type-chart.js?v=21';
-import { generateQuestion } from './quiz-engine.js?v=21';
+import { TYPES, TYPE_COLORS, getEffectiveness } from '../data/type-chart.js?v=22';
+import { generateQuestion } from './quiz-engine.js?v=22';
 
 const STORAGE_KEY = 'poketype_quiz_stats_v1';
 const SOUND_KEY = 'poketype_sound_v1';
@@ -59,6 +59,7 @@ const els = {
   feedbackMultiplier: document.getElementById('feedback-multiplier'),
   feedbackXp: document.getElementById('feedback-xp'),
   feedbackExplanation: document.getElementById('feedback-explanation'),
+  levelUpToast: document.getElementById('level-up-toast'),
   nextBtn: document.getElementById('next-question-btn'),
   openChartBtn: document.getElementById('open-chart-btn'),
   closeChartBtn: document.getElementById('close-chart-btn'),
@@ -206,6 +207,32 @@ function saveSoundPref() {
   }
 }
 
+let levelUpTimer = null;
+
+function triggerLevelUpAnimation(newLevel) {
+  if (els.lessonXp) {
+    els.lessonXp.classList.remove('is-leveling-up');
+    void els.lessonXp.offsetWidth;
+    els.lessonXp.classList.add('is-leveling-up');
+    spawnParticleBurst(els.lessonXp);
+  }
+  if (!els.levelUpToast) return;
+  if (levelUpTimer) {
+    clearTimeout(levelUpTimer);
+    levelUpTimer = null;
+  }
+  els.levelUpToast.innerHTML = `<span>Level Up</span><span class="level-up-pill">Lv. ${newLevel}</span>`;
+  els.levelUpToast.classList.remove('is-leaving');
+  els.levelUpToast.hidden = false;
+  levelUpTimer = setTimeout(() => {
+    els.levelUpToast.classList.add('is-leaving');
+    levelUpTimer = setTimeout(() => {
+      els.levelUpToast.hidden = true;
+      els.levelUpToast.classList.remove('is-leaving');
+      levelUpTimer = null;
+    }, 240);
+  }, 1800);
+}
 function triggerPop(el) {
   if (!el) return;
   el.classList.remove('is-popping');
@@ -768,7 +795,7 @@ function handleSelect(selectedIdx) {
       spawnParticleBurst(els.lessonStreak);
     }
     if (leveledUp) {
-      spawnParticleBurst(els.lessonXp);
+      triggerLevelUpAnimation(getLevelInfo(state.xp).level);
     }
   }
 
@@ -778,8 +805,7 @@ function handleSelect(selectedIdx) {
   els.feedbackPill.className = `feedback-pill ${isCorrect ? 'is-positive' : 'is-negative'}`;
   els.feedbackMultiplier.textContent = correctOpt.resultBadge || formatMultiplier(correctOpt.multiplier);
   if (earnedXp > 0) {
-    const { level } = getLevelInfo(state.xp);
-    els.feedbackXp.textContent = leveledUp ? `+${earnedXp} XP · Level Up! Lv. ${level}` : `+${earnedXp} XP`;
+    els.feedbackXp.textContent = `+${earnedXp} XP`;
     els.feedbackXp.hidden = false;
   } else {
     els.feedbackXp.hidden = true;
