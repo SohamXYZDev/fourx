@@ -1,5 +1,5 @@
-import { TYPES, getEffectiveness } from '../data/type-chart.js?v=23';
-import { REAL_MOVES_BY_TYPE, fetchRandomPokemon, prefetchPokemon } from '../data/pokemon.js?v=23';
+import { TYPES, getEffectiveness } from '../data/type-chart.js?v=24';
+import { REAL_MOVES_BY_TYPE, fetchRandomPokemon, prefetchPokemon } from '../data/pokemon.js?v=24';
 
 export const QUESTION_MODES = [
   { id: 'all', label: 'Mixed' },
@@ -98,6 +98,39 @@ async function generatePokemonMovesQuestion() {
   const pokemon = await fetchRandomPokemon();
   const scored = scoreAttackTypes(pokemon.types);
   const superTypes = scored.filter((entry) => entry.multiplier >= 2);
+  const nonSuperTypes = scored.filter((entry) => entry.multiplier < 2);
+
+  // 50% pure type-effectiveness ("super effective"), 50% Base Power x Effectiveness ("most damage")
+  if (Math.random() < 0.5 && superTypes.length > 0 && nonSuperTypes.length >= 3) {
+    const winner = pickRandom(superTypes);
+    const distractors = shuffle(nonSuperTypes).slice(0, 3);
+    const toTypeMoveOption = (entry, isCorrect) => {
+      const [moveName] = pickRandom(REAL_MOVES_BY_TYPE[entry.type]);
+      return {
+        id: moveName,
+        label: moveName,
+        sublabel: entry.type,
+        multiplier: entry.multiplier,
+        isCorrect,
+      };
+    };
+
+    const winnerOpt = toTypeMoveOption(winner, true);
+    const options = shuffle([
+      winnerOpt,
+      ...distractors.map((entry) => toTypeMoveOption(entry, false)),
+    ]);
+
+    return {
+      prompt: `Which move is super effective against ${pokemon.name}?`,
+      modeLabel: 'Pokemon move choice',
+      pokemon,
+      targetTypes: pokemon.types,
+      options,
+      explanation: `${winnerOpt.label} (${winnerOpt.sublabel}) is ${formatEffectivenessPhrase(winner.multiplier)} against ${pokemon.name} (${pokemon.types.join('/')}).`,
+    };
+  }
+
   const otherTypes = scored.filter((entry) => entry.multiplier > 0 && entry.multiplier < 2);
 
   let bestPack = null;
