@@ -74,6 +74,12 @@ function randomPokemonId() {
   return Math.floor(Math.random() * MAX_POKEMON_ID) + 1;
 }
 
+function preloadSprite(url) {
+  if (!url || typeof Image === 'undefined') return;
+  const img = new Image();
+  img.src = url;
+}
+
 /**
  * Refills the in-memory prefetch queue up to PREFETCH_SIZE in the background.
  */
@@ -87,6 +93,7 @@ export function prefetchPokemon(targetCount = PREFETCH_SIZE) {
     .then((results) => {
       for (const r of results) {
         if (r.status === 'fulfilled' && r.value) {
+          preloadSprite(r.value.sprite);
           prefetchQueue.push(r.value);
         }
       }

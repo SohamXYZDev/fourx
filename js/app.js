@@ -303,6 +303,7 @@ function renderStats(popFields = {}) {
 function renderRoundProgress() {
   const ratio = Math.min(state.roundCount / ROUND_SIZE, 1);
   els.progressFill.style.transform = `scaleX(${ratio})`;
+  els.progressFill.classList.toggle('has-streak', state.streak >= 3);
   els.progressLabel.textContent = `${state.roundCount}/${ROUND_SIZE}`;
   if (els.progressTrack) {
     els.progressTrack.setAttribute('aria-valuenow', String(state.roundCount));
@@ -351,6 +352,11 @@ function renderSubject(question) {
     img.loading = 'eager';
     img.width = 72;
     img.height = 72;
+    if (img.complete) {
+      img.classList.add('is-loaded');
+    } else {
+      img.addEventListener('load', () => img.classList.add('is-loaded'), { once: true });
+    }
     img.addEventListener('error', () => {
       artWrap.innerHTML = '';
       const fallback = document.createElement('span');
@@ -391,9 +397,37 @@ function renderSubject(question) {
   }
 }
 
-function hideFeedbackSheet() {
-  els.feedbackSheet.hidden = true;
-  els.feedbackSheet.classList.remove('is-positive', 'is-negative');
+let feedbackHideTimer = null;
+let chartHideTimer = null;
+
+function showFeedbackSheet(isCorrect) {
+  if (feedbackHideTimer) {
+    clearTimeout(feedbackHideTimer);
+    feedbackHideTimer = null;
+  }
+  els.feedbackSheet.classList.remove('is-closing', 'is-positive', 'is-negative');
+  els.feedbackSheet.classList.add(isCorrect ? 'is-positive' : 'is-negative');
+  els.feedbackSheet.hidden = false;
+}
+
+function hideFeedbackSheet(immediate = false) {
+  if (feedbackHideTimer) {
+    clearTimeout(feedbackHideTimer);
+    feedbackHideTimer = null;
+  }
+  if (els.feedbackSheet.hidden) return;
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (immediate || prefersReduced) {
+    els.feedbackSheet.hidden = true;
+    els.feedbackSheet.classList.remove('is-closing', 'is-positive', 'is-negative');
+    return;
+  }
+  els.feedbackSheet.classList.add('is-closing');
+  feedbackHideTimer = setTimeout(() => {
+    els.feedbackSheet.hidden = true;
+    els.feedbackSheet.classList.remove('is-closing', 'is-positive', 'is-negative');
+    feedbackHideTimer = null;
+  }, 150);
 }
 
 async function renderQuestion({ animateSlide = false } = {}) {
@@ -589,9 +623,7 @@ function handleSelect(selectedIdx) {
   els.feedbackExplanation.textContent = q.explanation;
   els.nextBtn.textContent = state.roundCount >= ROUND_SIZE ? 'View Summary' : 'Continue';
 
-  els.feedbackSheet.classList.remove('is-positive', 'is-negative');
-  els.feedbackSheet.classList.add(isCorrect ? 'is-positive' : 'is-negative');
-  els.feedbackSheet.hidden = false;
+  showFeedbackSheet(isCorrect);
 }
 
 function showRoundComplete() {
@@ -728,14 +760,36 @@ function highlightChartCrosshair(rowIdx, colIdx) {
 }
 
 function openChartModal() {
+  if (chartHideTimer) {
+    clearTimeout(chartHideTimer);
+    chartHideTimer = null;
+  }
   buildTypeChart();
+  els.chartModal.classList.remove('is-closing');
   els.chartModal.hidden = false;
   els.closeChartBtn.focus();
 }
 
 function closeChartModal() {
-  els.chartModal.hidden = true;
-  els.openChartBtn.focus();
+  if (els.chartModal.hidden) return;
+  if (chartHideTimer) {
+    clearTimeout(chartHideTimer);
+    chartHideTimer = null;
+  }
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReduced) {
+    els.chartModal.hidden = true;
+    els.chartModal.classList.remove('is-closing');
+    els.openChartBtn.focus();
+    return;
+  }
+  els.chartModal.classList.add('is-closing');
+  chartHideTimer = setTimeout(() => {
+    els.chartModal.hidden = true;
+    els.chartModal.classList.remove('is-closing');
+    chartHideTimer = null;
+    els.openChartBtn.focus();
+  }, 160);
 }
 
 function initEvents() {

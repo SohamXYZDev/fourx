@@ -26,8 +26,10 @@
   --pill-neutral-bg: #eeeeee;
   --pill-neutral-text: #3d3d3d;
 
-  --radius-card: 8px;
-  --radius-control: 6px;
+  --radius-card: 16px;
+  --radius-control: 10px;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.03), 0 8px 24px rgba(0, 0, 0, 0.04);
+  --shadow-modal: 0 12px 40px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.05);
 
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -98,31 +100,35 @@ button:focus-visible {
 .mode-tabs {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
+  padding: 3px;
+  background-color: var(--ground);
+  border: 1px solid var(--border);
+  border-radius: 10px;
   flex-wrap: wrap;
 }
 
 .mode-tab {
-  height: 30px;
+  height: 28px;
   padding: 0 11px;
   border: 1px solid transparent;
-  border-radius: var(--radius-control);
+  border-radius: 7px;
   background: transparent;
   color: var(--muted);
   font-size: 13px;
   font-weight: 500;
-  transition: opacity 0.12s ease, transform 0.12s ease, background-color 0.12s ease, color 0.12s ease;
+  transition: transform 0.12s ease, background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .mode-tab:hover {
   color: var(--ink);
-  background-color: var(--ground);
 }
 
 .mode-tab.is-active {
-  background-color: var(--raised);
+  background-color: var(--surface);
   color: var(--ink);
-  border-color: var(--border);
+  border-color: rgba(0, 0, 0, 0.06);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
 }
 
 .mode-tab:active {
@@ -140,7 +146,9 @@ button:focus-visible {
   position: sticky;
   top: 0;
   z-index: 20;
-  background-color: var(--surface);
+  background-color: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
 }
 
@@ -201,12 +209,23 @@ button:focus-visible {
 }
 
 .progress-fill {
+  position: relative;
   width: 100%;
   height: 100%;
-  background-color: var(--focus);
+  background: linear-gradient(90deg, #1d5fbf 0%, #3b82f6 100%);
+  border-radius: 999px;
   transform-origin: left center;
   transform: scaleX(0);
-  transition: transform 0.38s var(--ease-spring);
+  transition: transform 0.42s var(--ease-spring);
+  overflow: hidden;
+}
+
+.progress-fill.has-streak::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.38) 50%, transparent 100%);
+  animation: progress-sheen 1.8s ease-in-out infinite;
 }
 
 .progress-label {
@@ -326,10 +345,11 @@ button:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 9px 14px;
+  padding: 10px 16px;
   background-color: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
 }
 
 .stats-group {
@@ -379,18 +399,18 @@ button:focus-visible {
   display: inline-flex;
   align-items: center;
   height: 24px;
-  padding: 0 9px;
+  padding: 0 10px;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 500;
   background-color: var(--pill-neutral-bg);
-  color: var(--pill-neutral-ink);
+  color: var(--pill-neutral-text);
   white-space: nowrap;
 }
 
 .daily-status-pill.is-done {
   background-color: var(--pill-positive-bg);
-  color: var(--pill-positive-ink);
+  color: var(--pill-positive-text);
 }
 
 /* Quiz Card */
@@ -399,10 +419,11 @@ button:focus-visible {
   background-color: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
-  padding: 20px 24px 24px;
+  padding: 24px 26px 26px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
+  box-shadow: var(--shadow-card);
   overflow: visible;
 }
 
@@ -458,28 +479,37 @@ button:focus-visible {
 }
 
 .pokemon-artwork-wrap {
-  width: 84px;
-  height: 84px;
+  width: 88px;
+  height: 88px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--ground);
+  background: radial-gradient(circle at 50% 60%, #ffffff 0%, var(--ground) 72%);
   border: 1px solid var(--border);
-  border-radius: var(--radius-card);
+  border-radius: 14px;
   overflow: hidden;
-  animation: artwork-enter 0.28s var(--ease-spring);
+  animation: artwork-enter 0.3s var(--ease-spring);
 }
 
 .pokemon-artwork-wrap.is-celebrating {
-  animation: artwork-bounce 0.42s var(--ease-spring);
+  animation: artwork-bounce 0.44s var(--ease-spring);
 }
 
 .pokemon-artwork {
-  width: 72px;
-  height: 72px;
+  width: 74px;
+  height: 74px;
   object-fit: contain;
   display: block;
+  opacity: 0;
+  transform: scale(0.95);
+  transition: opacity 0.22s ease, transform 0.28s var(--ease-spring);
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.08));
+}
+
+.pokemon-artwork.is-loaded {
+  opacity: 1;
+  transform: scale(1);
 }
 
 .pokemon-fallback {
@@ -634,12 +664,13 @@ button:focus-visible {
 .option-multiplier {
   flex-shrink: 0;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
-  padding: 2px 8px;
-  border-radius: 4px;
+  padding: 3px 8px;
+  border-radius: 6px;
   background-color: var(--pill-neutral-bg);
   color: var(--pill-neutral-text);
+  animation: badge-pop 0.24s var(--ease-spring) both;
 }
 
 /* Option Feedback States */
@@ -735,7 +766,12 @@ button:focus-visible {
   z-index: 40;
   background-color: var(--surface);
   border-top: 2px solid var(--border);
+  box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.06);
   animation: sheet-slide-up 0.24s var(--ease-out) forwards;
+}
+
+.feedback-sheet.is-closing {
+  animation: sheet-slide-down 0.15s var(--ease-out) forwards;
 }
 
 .feedback-sheet[hidden] {
@@ -939,8 +975,8 @@ button:focus-visible {
 .daily-streak-banner.is-extended {
   background-color: var(--pill-positive-bg);
   border-color: var(--positive);
-  color: var(--pill-positive-ink);
-  animation: option-pop 0.34s var(--ease-spring) both;
+  color: var(--pill-positive-text);
+  animation: badge-pop 0.34s var(--ease-spring) both;
 }
 
 .round-complete-actions {
@@ -953,11 +989,18 @@ button:focus-visible {
   position: fixed;
   inset: 0;
   z-index: 50;
-  background-color: rgba(10, 10, 10, 0.35);
+  background-color: rgba(10, 10, 10, 0.38);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 20px;
+  animation: backdrop-fade-in 0.18s ease forwards;
+}
+
+.modal-backdrop.is-closing {
+  animation: backdrop-fade-out 0.16s ease forwards;
 }
 
 .modal-backdrop[hidden] {
@@ -971,10 +1014,16 @@ button:focus-visible {
   background-color: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
-  padding: 20px;
+  padding: 22px;
   display: flex;
   flex-direction: column;
   gap: 14px;
+  box-shadow: var(--shadow-modal);
+  animation: modal-enter 0.22s var(--ease-spring) forwards;
+}
+
+.modal-backdrop.is-closing .modal-dialog {
+  animation: modal-exit 0.15s ease forwards;
 }
 
 .modal-header {
@@ -1194,6 +1243,54 @@ button:focus-visible {
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+@keyframes sheet-slide-down {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+
+@keyframes backdrop-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes backdrop-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes modal-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes modal-exit {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.97) translateY(6px);
+  }
+}
+
+@keyframes progress-sheen {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
 }
 
 @keyframes stroke-draw {
