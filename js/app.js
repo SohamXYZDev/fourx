@@ -303,7 +303,6 @@ function renderStats(popFields = {}) {
 function renderRoundProgress() {
   const ratio = Math.min(state.roundCount / ROUND_SIZE, 1);
   els.progressFill.style.transform = `scaleX(${ratio})`;
-  els.progressFill.classList.toggle('has-streak', state.streak >= 3);
   els.progressLabel.textContent = `${state.roundCount}/${ROUND_SIZE}`;
   if (els.progressTrack) {
     els.progressTrack.setAttribute('aria-valuenow', String(state.roundCount));
