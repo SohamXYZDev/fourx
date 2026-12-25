@@ -1,5 +1,5 @@
-import { TYPES, getEffectiveness } from '../data/type-chart.js?v=22';
-import { MOVES_BY_TYPE, REAL_MOVES_BY_TYPE, fetchRandomPokemon, prefetchPokemon } from '../data/pokemon.js?v=22';
+import { TYPES, getEffectiveness } from '../data/type-chart.js?v=23';
+import { REAL_MOVES_BY_TYPE, fetchRandomPokemon, prefetchPokemon } from '../data/pokemon.js?v=23';
 
 export const QUESTION_MODES = [
   { id: 'all', label: 'Mixed' },
@@ -97,27 +97,56 @@ async function generateDualTypeQuestion() {
 async function generatePokemonMovesQuestion() {
   const pokemon = await fetchRandomPokemon();
   const scored = scoreAttackTypes(pokemon.types);
-  const maxMult = Math.max(...scored.map((entry) => entry.multiplier));
-  const winners = scored.filter((entry) => entry.multiplier === maxMult);
-  const distractors = shuffle(scored.filter((entry) => entry.multiplier < maxMult)).slice(0, 3);
-  const winner = pickRandom(winners);
+  const superTypes = scored.filter((entry) => entry.multiplier >= 2);
+  const otherTypes = scored.filter((entry) => entry.multiplier > 0 && entry.multiplier < 2);
 
-  const toMoveOption = (entry, isCorrect) => {
-    const moveName = pickRandom(MOVES_BY_TYPE[entry.type]);
-    return {
-      id: moveName,
-      label: moveName,
-      sublabel: entry.type,
-      multiplier: entry.multiplier,
-      isCorrect,
-    };
-  };
+  let bestPack = null;
+  for (let attempt = 0; attempt < 12; attempt += 1) {
+    const picked = [];
+    if (superTypes.length > 0) {
+      picked.push(pickRandom(superTypes));
+    }
+    const remainingPool = shuffle([...superTypes, ...otherTypes]).filter(
+      (entry) => !picked.some((p) => p.type === entry.type)
+    );
+    while (picked.length < 4 && remainingPool.length > 0) {
+      picked.push(remainingPool.shift());
+    }
 
-  const winnerOpt = toMoveOption(winner, true);
-  const options = shuffle([
-    winnerOpt,
-    ...distractors.map((entry) => toMoveOption(entry, false)),
-  ]);
+    const candidates = picked.map((entry) => {
+      const [moveName, power] = pickRandom(REAL_MOVES_BY_TYPE[entry.type]);
+      const effectivePower = Math.round(power * entry.multiplier);
+      return {
+        type: entry.type,
+        moveName,
+        power,
+        multiplier: entry.multiplier,
+        effectivePower,
+      };
+    });
+
+    const maxEff = Math.max(...candidates.map((c) => c.effectivePower));
+    const winners = candidates.filter((c) => c.effectivePower === maxEff);
+    if (maxEff > 0 && winners.length === 1) {
+      bestPack = { candidates, winner: winners[0] };
+      break;
+    }
+  }
+
+  if (!bestPack) {
+    return generateDualTypeQuestion();
+  }
+
+  const { candidates, winner } = bestPack;
+  const options = shuffle(candidates).map((c) => ({
+    id: c.moveName,
+    label: c.moveName,
+    sublabel: c.type,
+    metaLabel: `${c.type} · ${c.power} BP`,
+    multiplier: c.multiplier,
+    resultBadge: `${c.effectivePower} eff · ${c.multiplier}x`,
+    isCorrect: c.moveName === winner.moveName,
+  }));
 
   return {
     prompt: `Which move deals the most damage to ${pokemon.name}?`,
@@ -125,7 +154,7 @@ async function generatePokemonMovesQuestion() {
     pokemon,
     targetTypes: pokemon.types,
     options,
-    explanation: `${winnerOpt.label} (${winnerOpt.sublabel}) is ${formatEffectivenessPhrase(winner.multiplier)} against ${pokemon.name} (${pokemon.types.join('/')}).`,
+    explanation: `${winner.moveName} (${winner.power} BP × ${winner.multiplier}x = ${winner.effectivePower}) deals the most effective damage to ${pokemon.name} (${pokemon.types.join('/')}).`,
   };
 }
 
