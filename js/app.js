@@ -1,5 +1,5 @@
-import { TYPES, TYPE_COLORS, getEffectiveness } from '../data/type-chart.js?v=18';
-import { generateQuestion } from './quiz-engine.js?v=18';
+import { TYPES, TYPE_COLORS, getEffectiveness } from '../data/type-chart.js?v=19';
+import { generateQuestion } from './quiz-engine.js?v=19';
 
 const STORAGE_KEY = 'poketype_quiz_stats_v1';
 const SOUND_KEY = 'poketype_sound_v1';
@@ -306,6 +306,14 @@ function renderRoundProgress() {
   if (els.progressTrack) {
     els.progressTrack.setAttribute('aria-valuenow', String(state.roundCount));
   }
+  els.progressFill.classList.remove('is-advancing', 'is-full');
+  if (state.roundCount >= ROUND_SIZE) {
+    void els.progressFill.offsetWidth;
+    els.progressFill.classList.add('is-full');
+  } else if (state.roundCount > 0) {
+    void els.progressFill.offsetWidth;
+    els.progressFill.classList.add('is-advancing');
+  }
 }
 
 function createTypeBadge(typeName, large = false) {
@@ -362,11 +370,11 @@ function createPokemonArtwork(name, sprite, id = '') {
   return artWrap;
 }
 
-function createBattleSide(mon, roleLabel, statText) {
+function createBattleSide(mon, roleLabel, statText, artId = '') {
   const side = document.createElement('div');
   side.className = 'battle-side';
 
-  const artWrap = createPokemonArtwork(mon.name, mon.sprite);
+  const artWrap = createPokemonArtwork(mon.name, mon.sprite, artId);
   const info = document.createElement('div');
   info.className = 'subject-info';
 
@@ -423,7 +431,8 @@ function renderSubject(question) {
       createBattleSide(
         question.attacker,
         'Your attacker',
-        `Atk ${question.attacker.lv50Atk} · SpA ${question.attacker.lv50Spa}`
+        `Atk ${question.attacker.lv50Atk} · SpA ${question.attacker.lv50Spa}`,
+        'battle-attacker-art'
       )
     );
 
@@ -436,7 +445,8 @@ function renderSubject(question) {
       createBattleSide(
         question.defender,
         'Opponent',
-        `Def ${question.defender.lv50Def} · SpD ${question.defender.lv50Spd}`
+        `Def ${question.defender.lv50Def} · SpD ${question.defender.lv50Spd}`,
+        'battle-defender-art'
       )
     );
 
@@ -478,6 +488,35 @@ function renderSubject(question) {
   }
 }
 
+let cardHeightTimer = null;
+
+function animateCardHeight(updateDomFn) {
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (cardHeightTimer) {
+    clearTimeout(cardHeightTimer);
+    cardHeightTimer = null;
+  }
+  const startHeight = els.quizCard.offsetHeight;
+  if (prefersReduced || startHeight === 0) {
+    els.quizCard.style.height = '';
+    updateDomFn();
+    return;
+  }
+  els.quizCard.style.height = `${startHeight}px`;
+  updateDomFn();
+  els.quizCard.style.height = '';
+  const endHeight = els.quizCard.offsetHeight;
+  if (Math.abs(endHeight - startHeight) < 2) {
+    return;
+  }
+  els.quizCard.style.height = `${startHeight}px`;
+  void els.quizCard.offsetHeight;
+  els.quizCard.style.height = `${endHeight}px`;
+  cardHeightTimer = setTimeout(() => {
+    els.quizCard.style.height = '';
+    cardHeightTimer = null;
+  }, 260);
+}
 let feedbackHideTimer = null;
 let chartHideTimer = null;
 
@@ -554,60 +593,62 @@ async function renderQuestion({ animateSlide = false } = {}) {
   state.currentQuestion = q;
   els.nextBtn.disabled = false;
 
-  els.prompt.textContent = q.prompt;
-  renderSubject(q);
+  animateCardHeight(() => {
+    els.prompt.textContent = q.prompt;
+    renderSubject(q);
 
-  els.optionsGrid.innerHTML = '';
+    els.optionsGrid.innerHTML = '';
 
-  q.options.forEach((opt, idx) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'option-btn';
-    btn.dataset.index = String(idx);
+    q.options.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'option-btn';
+      btn.dataset.index = String(idx);
 
-    const optColor = TYPE_COLORS[opt.sublabel];
-    if (optColor) {
-      btn.style.setProperty('--opt-bg', optColor.bg);
-      btn.style.setProperty('--opt-border', optColor.border);
-      btn.style.setProperty('--opt-text', optColor.text);
-    }
+      const optColor = TYPE_COLORS[opt.sublabel];
+      if (optColor) {
+        btn.style.setProperty('--opt-bg', optColor.bg);
+        btn.style.setProperty('--opt-border', optColor.border);
+        btn.style.setProperty('--opt-text', optColor.text);
+      }
 
-    const left = document.createElement('span');
-    left.className = 'option-left';
+      const left = document.createElement('span');
+      left.className = 'option-left';
 
-    const key = document.createElement('span');
-    key.className = 'option-key';
-    key.textContent = String(idx + 1);
+      const key = document.createElement('span');
+      key.className = 'option-key';
+      key.textContent = String(idx + 1);
 
-    const textWrap = document.createElement('span');
-    textWrap.className = 'option-text';
+      const textWrap = document.createElement('span');
+      textWrap.className = 'option-text';
 
-    const label = document.createElement('span');
-    label.className = 'option-label';
-    label.textContent = opt.label;
-    textWrap.appendChild(label);
+      const label = document.createElement('span');
+      label.className = 'option-label';
+      label.textContent = opt.label;
+      textWrap.appendChild(label);
 
-    const sublabelText = opt.metaLabel || (opt.sublabel && opt.sublabel !== opt.label ? opt.sublabel : '');
-    if (sublabelText) {
-      const sublabel = document.createElement('span');
-      sublabel.className = 'option-sublabel';
-      sublabel.textContent = sublabelText;
-      textWrap.appendChild(sublabel);
-    }
+      const sublabelText = opt.metaLabel || (opt.sublabel && opt.sublabel !== opt.label ? opt.sublabel : '');
+      if (sublabelText) {
+        const sublabel = document.createElement('span');
+        sublabel.className = 'option-sublabel';
+        sublabel.textContent = sublabelText;
+        textWrap.appendChild(sublabel);
+      }
 
-    left.appendChild(key);
-    left.appendChild(textWrap);
+      left.appendChild(key);
+      left.appendChild(textWrap);
 
-    const mult = document.createElement('span');
-    mult.className = 'option-multiplier';
-    mult.textContent = opt.resultBadge || formatMultiplier(opt.multiplier);
-    mult.hidden = true;
+      const mult = document.createElement('span');
+      mult.className = 'option-multiplier';
+      mult.textContent = opt.resultBadge || formatMultiplier(opt.multiplier);
+      mult.hidden = true;
 
-    btn.appendChild(left);
-    btn.appendChild(mult);
+      btn.appendChild(left);
+      btn.appendChild(mult);
 
-    btn.addEventListener('click', () => handleSelect(idx));
-    els.optionsGrid.appendChild(btn);
+      btn.addEventListener('click', () => handleSelect(idx));
+      els.optionsGrid.appendChild(btn);
+    });
   });
 
   els.quizBody.classList.remove('is-exiting');
@@ -660,7 +701,15 @@ function handleSelect(selectedIdx) {
   renderRoundProgress();
 
   const artWrap = document.getElementById('pokemon-artwork-wrap');
-  if (isCorrect && artWrap) {
+  const attackerArt = document.getElementById('battle-attacker-art');
+  const defenderArt = document.getElementById('battle-defender-art');
+  if (isCorrect && attackerArt && defenderArt) {
+    attackerArt.classList.remove('is-attacking');
+    defenderArt.classList.remove('is-hit');
+    void attackerArt.offsetWidth;
+    attackerArt.classList.add('is-attacking');
+    defenderArt.classList.add('is-hit');
+  } else if (isCorrect && artWrap) {
     artWrap.classList.remove('is-celebrating');
     void artWrap.offsetWidth;
     artWrap.classList.add('is-celebrating');

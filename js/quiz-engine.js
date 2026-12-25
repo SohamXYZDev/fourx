@@ -1,5 +1,5 @@
-import { TYPES, getEffectiveness } from '../data/type-chart.js?v=18';
-import { MOVES_BY_TYPE, REAL_MOVES_BY_TYPE, fetchRandomPokemon, prefetchPokemon } from '../data/pokemon.js?v=18';
+import { TYPES, getEffectiveness } from '../data/type-chart.js?v=19';
+import { MOVES_BY_TYPE, REAL_MOVES_BY_TYPE, fetchRandomPokemon, prefetchPokemon } from '../data/pokemon.js?v=19';
 
 export const QUESTION_MODES = [
   { id: 'all', label: 'Mixed' },
