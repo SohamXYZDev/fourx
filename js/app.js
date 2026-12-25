@@ -1,6 +1,6 @@
-import { TYPES, TYPE_COLORS, getEffectiveness } from '../data/type-chart.js?v=30';
-import { generateQuestion } from './quiz-engine.js?v=30';
-import { playTypeAttackEffect } from './type-vfx.js?v=30';
+import { TYPES, TYPE_COLORS, getEffectiveness } from '../data/type-chart.js?v=31';
+import { generateQuestion } from './quiz-engine.js?v=31';
+import { playTypeAttackEffect } from './type-vfx.js?v=31';
 
 const STORAGE_KEY = 'poketype_quiz_stats_v1';
 const SOUND_KEY = 'poketype_sound_v1';

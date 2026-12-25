@@ -838,51 +838,43 @@ button:focus-visible {
   animation: badge-pop 0.24s var(--ease-spring) both;
 }
 
-/* Option Feedback States */
+/* Option Feedback States (preserve type colors, signal via border + badges) */
 .option-btn.is-correct {
-  background-color: var(--pill-positive-bg);
   border-color: var(--positive);
   border-bottom-color: var(--positive);
-}
-
-.option-btn.is-correct .option-label {
-  color: var(--pill-positive-text);
+  box-shadow: 0 0 0 2px rgba(46, 125, 50, 0.22);
 }
 
 .option-btn.is-correct .option-key {
   border-color: var(--positive);
-  background-color: var(--surface);
-  color: var(--pill-positive-text);
+  background-color: var(--positive);
+  color: #ffffff;
 }
 
 .option-btn.is-correct .option-multiplier {
-  background-color: var(--surface);
-  color: var(--positive);
+  background-color: var(--positive);
+  color: #ffffff;
 }
 
 .option-btn.is-wrong {
-  background-color: var(--pill-negative-bg);
   border-color: var(--negative);
   border-bottom-color: var(--negative);
-}
-
-.option-btn.is-wrong .option-label {
-  color: var(--pill-negative-text);
+  box-shadow: 0 0 0 2px rgba(196, 36, 42, 0.2);
 }
 
 .option-btn.is-wrong .option-key {
   border-color: var(--negative);
-  background-color: var(--surface);
-  color: var(--pill-negative-text);
+  background-color: var(--negative);
+  color: #ffffff;
 }
 
 .option-btn.is-wrong .option-multiplier {
-  background-color: var(--surface);
-  color: var(--negative);
+  background-color: var(--negative);
+  color: #ffffff;
 }
 
 .option-btn.is-dimmed {
-  opacity: 0.55;
+  opacity: 0.48;
 }
 
 /* Floating +XP Popup */
