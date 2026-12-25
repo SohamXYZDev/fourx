@@ -3,7 +3,7 @@
  * plus curated 54-Pokemon offline fallback roster and 527 real moves.
  */
 
-import { REAL_MOVES_BY_TYPE } from './moves.js?v=16';
+import { REAL_MOVES_BY_TYPE } from './moves.js?v=17';
 
 export { REAL_MOVES_BY_TYPE };
 
