@@ -7,7 +7,6 @@ export const QUESTION_MODES = [
   { id: 'dual-type', label: 'Dual Type' },
   { id: 'pokemon-moves', label: 'Pokemon + Moves' },
   { id: 'immunity-resist', label: 'Immunities' },
-  { id: 'battle-calc', label: 'Battle Calc' },
 ];
 
 const SUB_MODES = ['single-type', 'dual-type', 'pokemon-moves', 'immunity-resist', 'battle-calc'];
