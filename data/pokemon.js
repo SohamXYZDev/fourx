@@ -3,9 +3,17 @@
  * plus curated 54-Pokemon offline fallback roster and 527 real moves.
  */
 
-import { REAL_MOVES_BY_TYPE } from './moves.js?v=28';
+import { REAL_MOVES_BY_TYPE } from './moves.js?v=29';
 
 export { REAL_MOVES_BY_TYPE };
+
+const MOVE_BY_SLUG = new Map();
+for (const [moveType, list] of Object.entries(REAL_MOVES_BY_TYPE)) {
+  for (const [name, power, category] of list) {
+    const slug = name.toLowerCase().replace(/\s+/g, '-');
+    MOVE_BY_SLUG.set(slug, { name, moveType, power, category });
+  }
+}
 
 export const MOVES_BY_TYPE = Object.fromEntries(
   Object.entries(REAL_MOVES_BY_TYPE).map(([type, list]) => [
@@ -88,11 +96,18 @@ async function fetchPokemonById(id) {
       data.sprites?.front_default ||
       spriteUrl(data.id);
 
+    const learnset = Array.isArray(data.moves)
+      ? data.moves
+          .map((entry) => MOVE_BY_SLUG.get(entry.move?.name))
+          .filter(Boolean)
+      : [];
+
     return {
       id: data.id,
       name: formatPokemonName(data.name),
       types,
       stats: extractStats(data.stats),
+      learnset,
       sprite,
     };
   } finally {

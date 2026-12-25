@@ -1,5 +1,5 @@
-import { TYPES, getEffectiveness } from '../data/type-chart.js?v=28';
-import { REAL_MOVES_BY_TYPE, fetchRandomPokemon, prefetchPokemon } from '../data/pokemon.js?v=28';
+import { TYPES, getEffectiveness } from '../data/type-chart.js?v=29';
+import { REAL_MOVES_BY_TYPE, fetchRandomPokemon, prefetchPokemon } from '../data/pokemon.js?v=29';
 
 export const QUESTION_MODES = [
   { id: 'all', label: 'Mixed' },
@@ -252,21 +252,58 @@ function calcRealDamage(attacker, defender, moveType, power, category) {
   return { damage, isStab, eff };
 }
 
+const hasUsableLearnset = (p) => Array.isArray(p.learnset) && p.learnset.length >= 4;
+
 async function generateBattleCalcQuestion() {
   const [attacker, defender] = await Promise.all([
-    fetchRandomPokemon(),
+    fetchRandomPokemon(hasUsableLearnset),
     fetchRandomPokemon(),
   ]);
 
+  const learnset = attacker.learnset;
+  if (!Array.isArray(learnset) || learnset.length < 4) {
+    return generatePokemonMovesQuestion();
+  }
+
   let bestPack = null;
   for (let attempt = 0; attempt < 12; attempt += 1) {
-    const pickedTypes = shuffle(TYPES).slice(0, 4);
+    const shuffled = shuffle(learnset);
+    const chosen = [];
+    const seenTypes = new Set();
+    for (const move of shuffled) {
+      if (!seenTypes.has(move.moveType)) {
+        seenTypes.add(move.moveType);
+        chosen.push(move);
+        if (chosen.length === 4) break;
+      }
+    }
+    if (chosen.length < 4) {
+      for (const move of shuffled) {
+        if (!chosen.some((c) => c.name === move.name)) {
+          chosen.push(move);
+          if (chosen.length === 4) break;
+        }
+      }
+    }
+    if (chosen.length < 4) break;
 
-    const candidates = pickedTypes.map((moveType) => {
-      const pool = REAL_MOVES_BY_TYPE[moveType];
-      const [name, power, category] = pickRandom(pool);
-      const { damage, isStab, eff } = calcRealDamage(attacker, defender, moveType, power, category);
-      return { name, moveType, power, category, damage, isStab, eff };
+    const candidates = chosen.map((m) => {
+      const { damage, isStab, eff } = calcRealDamage(
+        attacker,
+        defender,
+        m.moveType,
+        m.power,
+        m.category
+      );
+      return {
+        name: m.name,
+        moveType: m.moveType,
+        power: m.power,
+        category: m.category,
+        damage,
+        isStab,
+        eff,
+      };
     });
 
     const maxDmg = Math.max(...candidates.map((c) => c.damage));
