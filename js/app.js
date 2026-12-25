@@ -1,5 +1,5 @@
-import { TYPES, TYPE_COLORS, getEffectiveness } from '../data/type-chart.js?v=25';
-import { generateQuestion } from './quiz-engine.js?v=25';
+import { TYPES, TYPE_COLORS, getEffectiveness } from '../data/type-chart.js?v=26';
+import { generateQuestion } from './quiz-engine.js?v=26';
 
 const STORAGE_KEY = 'poketype_quiz_stats_v1';
 const SOUND_KEY = 'poketype_sound_v1';
@@ -59,7 +59,6 @@ const els = {
   feedbackMultiplier: document.getElementById('feedback-multiplier'),
   feedbackXp: document.getElementById('feedback-xp'),
   feedbackExplanation: document.getElementById('feedback-explanation'),
-  levelUpToast: document.getElementById('level-up-toast'),
   nextBtn: document.getElementById('next-question-btn'),
   openChartBtn: document.getElementById('open-chart-btn'),
   closeChartBtn: document.getElementById('close-chart-btn'),
@@ -207,31 +206,12 @@ function saveSoundPref() {
   }
 }
 
-let levelUpTimer = null;
-
-function triggerLevelUpAnimation(newLevel) {
-  if (els.lessonXp) {
-    els.lessonXp.classList.remove('is-leveling-up');
-    void els.lessonXp.offsetWidth;
-    els.lessonXp.classList.add('is-leveling-up');
-    spawnParticleBurst(els.lessonXp);
-  }
-  if (!els.levelUpToast) return;
-  if (levelUpTimer) {
-    clearTimeout(levelUpTimer);
-    levelUpTimer = null;
-  }
-  els.levelUpToast.innerHTML = `<span>Level Up</span><span class="level-up-pill">Lv. ${newLevel}</span>`;
-  els.levelUpToast.classList.remove('is-leaving');
-  els.levelUpToast.hidden = false;
-  levelUpTimer = setTimeout(() => {
-    els.levelUpToast.classList.add('is-leaving');
-    levelUpTimer = setTimeout(() => {
-      els.levelUpToast.hidden = true;
-      els.levelUpToast.classList.remove('is-leaving');
-      levelUpTimer = null;
-    }, 240);
-  }, 1800);
+function triggerLevelUpAnimation() {
+  if (!els.lessonXp) return;
+  els.lessonXp.classList.remove('is-leveling-up');
+  void els.lessonXp.offsetWidth;
+  els.lessonXp.classList.add('is-leveling-up');
+  spawnParticleBurst(els.lessonXp);
 }
 function triggerPop(el) {
   if (!el) return;
@@ -795,7 +775,7 @@ function handleSelect(selectedIdx) {
       spawnParticleBurst(els.lessonStreak);
     }
     if (leveledUp) {
-      triggerLevelUpAnimation(getLevelInfo(state.xp).level);
+      triggerLevelUpAnimation();
     }
   }
 

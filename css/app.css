@@ -841,54 +841,6 @@ button:focus-visible {
   animation: particle-fly 0.48s var(--ease-out) forwards;
 }
 
-/* Level Up Toast */
-.level-up-toast {
-  position: fixed;
-  top: 108px;
-  left: 50%;
-  z-index: 46;
-  pointer-events: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  border-radius: 999px;
-  background-color: var(--accent);
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.24), 0 0 0 3px rgba(37, 99, 235, 0.25);
-  overflow: hidden;
-  animation: level-up-in 0.36s var(--ease-spring) forwards;
-}
-
-.level-up-toast[hidden] {
-  display: none;
-}
-
-.level-up-toast.is-leaving {
-  animation: level-up-out 0.24s var(--ease-out) forwards;
-}
-
-.level-up-toast::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.28) 50%, transparent 100%);
-  animation: progress-shine 0.65s 0.1s var(--ease-out) forwards;
-}
-
-.level-up-pill {
-  padding: 2px 8px;
-  border-radius: 999px;
-  background-color: var(--focus);
-  color: #ffffff;
-  font-size: 12px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
 /* Duolingo Signature Bottom Feedback Sheet */
 .feedback-sheet {
   position: fixed;
@@ -1402,28 +1354,6 @@ button:focus-visible {
   35% { transform: scale(1.5); color: var(--focus); }
   70% { transform: scale(0.95); color: var(--focus); }
   100% { transform: scale(1); color: var(--ink); }
-}
-
-@keyframes level-up-in {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -14px) scale(0.86);
-  }
-  100% {
-    opacity: 1;
-    transform: translate(-50%, 0) scale(1);
-  }
-}
-
-@keyframes level-up-out {
-  0% {
-    opacity: 1;
-    transform: translate(-50%, 0) scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -10px) scale(0.94);
-  }
 }
 
 @keyframes badge-pop {
