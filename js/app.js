@@ -1,6 +1,6 @@
-import { TYPES, TYPE_COLORS, getEffectiveness } from '../data/type-chart.js?v=36';
-import { generateQuestion } from './quiz-engine.js?v=36';
-import { playTypeAttackEffect } from './type-vfx.js?v=36';
+import { TYPES, TYPE_COLORS, getEffectiveness } from '../data/type-chart.js?v=37';
+import { generateQuestion } from './quiz-engine.js?v=37';
+import { playTypeAttackEffect } from './type-vfx.js?v=37';
 
 const STORAGE_KEY = 'poketype_quiz_stats_v1';
 const SOUND_KEY = 'poketype_sound_v1';
@@ -1112,6 +1112,7 @@ function initEvents() {
     state.correct = 0;
     saveStats();
     renderStats();
+    renderRoundProgress();
   });
 
   els.openChartBtn.addEventListener('click', openChartModal);
