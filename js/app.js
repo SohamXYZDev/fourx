@@ -1,6 +1,6 @@
-import { TYPES, TYPE_COLORS, getEffectiveness } from '../data/type-chart.js?v=27';
-import { generateQuestion } from './quiz-engine.js?v=27';
-import { playTypeAttackEffect } from './type-vfx.js?v=27';
+import { TYPES, TYPE_COLORS, getEffectiveness } from '../data/type-chart.js?v=28';
+import { generateQuestion } from './quiz-engine.js?v=28';
+import { playTypeAttackEffect } from './type-vfx.js?v=28';
 
 const STORAGE_KEY = 'poketype_quiz_stats_v1';
 const SOUND_KEY = 'poketype_sound_v1';
@@ -744,9 +744,6 @@ function handleSelect(selectedIdx) {
     artWrap.classList.remove('is-celebrating');
     void artWrap.offsetWidth;
     artWrap.classList.add('is-celebrating');
-    if (correctOpt.sublabel) {
-      playTypeAttackEffect(artWrap, correctOpt.sublabel);
-    }
   } else if (!isCorrect) {
     els.quizCard.classList.remove('is-shaking');
     void els.quizCard.offsetWidth;

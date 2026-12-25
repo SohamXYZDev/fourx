@@ -195,5 +195,5 @@ export function playTypeAttackEffect(targetEl, typeName) {
 
   setTimeout(() => {
     overlay.remove();
-  }, 680);
+  }, 880);
 }
