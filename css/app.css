@@ -1886,12 +1886,34 @@ button:focus-visible {
   }
 
   .battle-matchup {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: start;
     gap: 8px;
   }
 
+  .battle-side {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+  }
+
+  .battle-side .subject-info {
+    align-items: center;
+  }
+
+  .battle-side .type-badge-row {
+    justify-content: center;
+  }
+
+  .battle-name {
+    font-size: 15px;
+    max-width: 100%;
+  }
+
   .battle-vs {
-    justify-self: start;
+    align-self: center;
+    margin-top: 22px;
   }
 
   .question-prompt {
