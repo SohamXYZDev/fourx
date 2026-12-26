@@ -136,7 +136,10 @@ async function generatePokemonMovesQuestion() {
     const picked = shuffle(scored).slice(0, 4);
 
     const candidates = picked.map((entry) => {
-      const [moveName, power] = pickRandom(REAL_MOVES_BY_TYPE[entry.type]);
+      const pool = REAL_MOVES_BY_TYPE[entry.type].filter(
+        ([name]) => !VARIABLE_MULTI_HIT_MOVES.has(name)
+      );
+      const [moveName, power] = pickRandom(pool.length ? pool : REAL_MOVES_BY_TYPE[entry.type]);
       const effectivePower = Math.round(power * entry.multiplier);
       return {
         type: entry.type,
@@ -252,7 +255,30 @@ function calcRealDamage(attacker, defender, moveType, power, category) {
   return { damage, isStab, eff };
 }
 
-const hasUsableLearnset = (p) => Array.isArray(p.learnset) && p.learnset.length >= 4;
+const VARIABLE_MULTI_HIT_MOVES = new Set([
+  'Arm Thrust',
+  'Barrage',
+  'Bone Rush',
+  'Bullet Seed',
+  'Comet Punch',
+  'Double Slap',
+  'Fury Attack',
+  'Fury Swipes',
+  'Icicle Spear',
+  'Pin Missile',
+  'Population Bomb',
+  'Rock Blast',
+  'Scale Shot',
+  'Spike Cannon',
+  'Tail Slap',
+  'Triple Axel',
+  'Triple Kick',
+  'Water Shuriken',
+]);
+
+const hasUsableLearnset = (p) =>
+  Array.isArray(p.learnset) &&
+  p.learnset.filter((m) => !VARIABLE_MULTI_HIT_MOVES.has(m.name)).length >= 4;
 
 async function generateBattleCalcQuestion() {
   const [attacker, defender] = await Promise.all([
@@ -260,8 +286,10 @@ async function generateBattleCalcQuestion() {
     fetchRandomPokemon(),
   ]);
 
-  const learnset = attacker.learnset;
-  if (!Array.isArray(learnset) || learnset.length < 4) {
+  const learnset = (attacker.learnset || []).filter(
+    (m) => !VARIABLE_MULTI_HIT_MOVES.has(m.name)
+  );
+  if (learnset.length < 4) {
     return generatePokemonMovesQuestion();
   }
 
