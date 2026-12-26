@@ -137,8 +137,17 @@ function playStreakFanfare() {
   playTone(523.25, 0, 0.14, 'triangle', 0.08);
   playTone(659.25, 0.09, 0.14, 'triangle', 0.08);
   playTone(783.99, 0.18, 0.16, 'triangle', 0.09);
-  playTone(1046.5, 0.27, 0.22, 'sine', 0.1);
-  playTone(1318.5, 0.39, 0.34, 'sine', 0.1);
+  playTone(1046.5, 0.27, 0.24, 'sine', 0.11);
+  playTone(1318.5, 0.39, 0.38, 'sine', 0.11);
+}
+
+function playLevelUpFanfare() {
+  playTone(523.25, 0, 0.11, 'triangle', 0.08);
+  playTone(587.33, 0.08, 0.11, 'triangle', 0.08);
+  playTone(659.25, 0.16, 0.12, 'triangle', 0.09);
+  playTone(783.99, 0.24, 0.14, 'sine', 0.1);
+  playTone(1046.5, 0.34, 0.28, 'sine', 0.12);
+  playTone(1318.5, 0.44, 0.34, 'sine', 0.09);
 }
 
 /* Persistence */
@@ -225,12 +234,34 @@ function saveSoundPref() {
   }
 }
 
-function triggerLevelUpAnimation() {
-  if (!els.lessonXp) return;
-  els.lessonXp.classList.remove('is-leveling-up');
-  void els.lessonXp.offsetWidth;
-  els.lessonXp.classList.add('is-leveling-up');
-  spawnParticleBurst(els.lessonXp);
+let levelToastTimer = null;
+
+function triggerLevelUpAnimation(newLevel) {
+  if (els.lessonXp) {
+    els.lessonXp.classList.remove('is-leveling-up');
+    void els.lessonXp.offsetWidth;
+    els.lessonXp.classList.add('is-leveling-up');
+    spawnParticleBurst(els.lessonXp);
+  }
+
+  let toast = document.getElementById('level-up-toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'level-up-toast';
+    toast.className = 'level-up-toast';
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'polite');
+    document.body.appendChild(toast);
+  }
+  toast.innerHTML = `<span class="level-up-badge">LVL ${newLevel}</span><span class="level-up-copy"><strong>Level Up!</strong><span>Keep the streak alive</span></span>`;
+  toast.classList.remove('is-visible');
+  void toast.offsetWidth;
+  toast.classList.add('is-visible');
+
+  if (levelToastTimer) clearTimeout(levelToastTimer);
+  levelToastTimer = setTimeout(() => {
+    toast.classList.remove('is-visible');
+  }, 2600);
 }
 function triggerPop(el) {
   if (!el) return;
@@ -744,7 +775,7 @@ function handleSelect(selectedIdx) {
     const nextLevel = getLevelInfo(state.xp).level;
     leveledUp = nextLevel > prevLevel;
     if (leveledUp) {
-      playRoundCompleteArpeggio();
+      playLevelUpFanfare();
     } else {
       playCorrectChime();
     }
@@ -803,7 +834,7 @@ function handleSelect(selectedIdx) {
       spawnParticleBurst(els.lessonStreak);
     }
     if (leveledUp) {
-      triggerLevelUpAnimation();
+      triggerLevelUpAnimation(getLevelInfo(state.xp).level);
     }
   }
 
@@ -892,19 +923,29 @@ function showDailyStreakCelebration(newStreak) {
     }
   }
 
+  const prevStreak = Math.max(0, newStreak - 1);
+
   if (els.streakCelebrationTitle) {
     els.streakCelebrationTitle.textContent = newStreak === 1 ? 'Day Streak Started!' : 'Day Streak!';
   }
   if (els.streakCelebrationCount) {
-    els.streakCelebrationCount.textContent = String(newStreak);
+    els.streakCelebrationCount.innerHTML = `<span class="streak-slot"><span class="streak-slot-prev">${prevStreak}</span><span class="streak-slot-next">${newStreak}</span></span>`;
+    els.streakCelebrationCount.classList.remove('is-rolled');
   }
 
-  els.streakCelebration.classList.remove('is-closing');
+  els.streakCelebration.classList.remove('is-closing', 'is-ignited');
+  els.streakCelebration.classList.add('is-igniting');
   els.streakCelebration.hidden = false;
   els.streakContinueBtn?.focus();
 
-  playStreakFanfare();
-  setTimeout(spawnStreakConfetti, 140);
+  setTimeout(() => {
+    if (els.streakCelebration.hidden) return;
+    els.streakCelebration.classList.remove('is-igniting');
+    els.streakCelebration.classList.add('is-ignited');
+    els.streakCelebrationCount?.classList.add('is-rolled');
+    playStreakFanfare();
+    spawnStreakConfetti();
+  }, 440);
 }
 
 function closeDailyStreakCelebration() {

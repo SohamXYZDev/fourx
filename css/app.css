@@ -2003,3 +2003,106 @@ button:focus-visible {
   justify-content: center;
   gap: 0.75rem;
 }
+
+.streak-celebration.is-igniting .streak-flame-svg {
+  filter: grayscale(0.85) opacity(0.55);
+  transform: scale(0.84);
+  animation: none;
+  transition: transform 0.35s ease, filter 0.35s ease;
+}
+
+.streak-celebration.is-igniting .streak-flame-halo {
+  opacity: 0.15;
+  transform: scale(0.7);
+}
+
+.streak-celebration.is-ignited .streak-flame-svg {
+  transition: transform 0.45s var(--ease-spring), filter 0.35s ease;
+}
+
+.streak-slot {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  overflow: hidden;
+  height: 1.08em;
+  min-width: 1.4ch;
+  padding: 0 4px;
+}
+
+.streak-slot-prev,
+.streak-slot-next {
+  grid-area: 1 / 1;
+  display: block;
+  transition: transform 0.55s cubic-bezier(0.22, 1.28, 0.36, 1), opacity 0.4s ease, color 0.4s ease;
+}
+
+.streak-slot-prev {
+  color: var(--muted);
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.streak-slot-next {
+  color: #ea580c;
+  transform: translateY(105%);
+  opacity: 0;
+}
+
+.streak-celebration-count.is-rolled .streak-slot-prev {
+  transform: translateY(-105%);
+  opacity: 0;
+}
+
+.streak-celebration-count.is-rolled .streak-slot-next {
+  transform: translateY(0);
+  opacity: 1;
+  color: var(--ink);
+}
+
+.level-up-toast {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  transform: translate(-50%, -24px) scale(0.92);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1.5px solid var(--focus);
+  box-shadow: 0 12px 28px -8px rgba(37, 99, 235, 0.28);
+  transition: transform 0.42s var(--ease-spring), opacity 0.28s ease;
+}
+
+.level-up-toast.is-visible {
+  transform: translate(-50%, 0) scale(1);
+  opacity: 1;
+}
+
+.level-up-badge {
+  background: var(--focus);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 4px 9px;
+  border-radius: 999px;
+}
+
+.level-up-copy {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.level-up-copy span {
+  color: var(--muted);
+  font-size: 12px;
+}
