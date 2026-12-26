@@ -1,6 +1,6 @@
-import { TYPES, TYPE_COLORS, getEffectiveness } from '../data/type-chart.js?v=39';
-import { generateQuestion } from './quiz-engine.js?v=39';
-import { playTypeAttackEffect } from './type-vfx.js?v=39';
+import { TYPES, TYPE_COLORS, getEffectiveness } from '../data/type-chart.js?v=40';
+import { generateQuestion } from './quiz-engine.js?v=40';
+import { playTypeAttackEffect } from './type-vfx.js?v=40';
 
 const STORAGE_KEY = 'poketype_quiz_stats_v1';
 const SOUND_KEY = 'poketype_sound_v1';
@@ -23,6 +23,8 @@ const state = {
   roundCorrect: 0,
   roundXp: 0,
   roundBestStreak: 0,
+  roundResults: [],
+  roundWasDaily: false,
   soundEnabled: true,
   chartBuilt: false,
 };
@@ -46,6 +48,8 @@ const els = {
   roundSummaryAccuracy: document.getElementById('round-summary-accuracy'),
   roundSummaryXp: document.getElementById('round-summary-xp'),
   roundSummaryStreak: document.getElementById('round-summary-streak'),
+  roundShareGrid: document.getElementById('round-share-grid'),
+  shareResultBtn: document.getElementById('share-result-btn'),
   startNextRoundBtn: document.getElementById('start-next-round-btn'),
   progressTrack: document.querySelector('.progress-track'),
   progressFill: document.getElementById('round-progress-fill'),
@@ -611,7 +615,18 @@ async function renderQuestion({ animateSlide = false } = {}) {
 
   let q;
   try {
-    const [questionResult] = await Promise.all([generateQuestion(state.mode), exitPromise]);
+    const isDailyRound = state.lastCompletedDate !== getLocalDateStr();
+    if (state.roundCount === 0) {
+      state.roundWasDaily = isDailyRound;
+    }
+    const utcDay = new Date().toISOString().slice(0, 10);
+    const seed = state.roundWasDaily
+      ? `fourx-daily:${utcDay}:${state.mode}:${state.roundCount}`
+      : null;
+    const [questionResult] = await Promise.all([
+      generateQuestion(state.mode, { seed }),
+      exitPromise,
+    ]);
     q = questionResult;
   } catch {
     if (seq !== state.requestSeq) return;
@@ -708,6 +723,7 @@ function handleSelect(selectedIdx) {
 
   state.solved += 1;
   state.roundCount += 1;
+  state.roundResults.push(Boolean(isCorrect));
 
   let earnedXp = 0;
   let newBest = false;
@@ -934,6 +950,15 @@ function showRoundComplete() {
   animateCounter(els.roundSummaryXp, state.roundXp, '+', '');
   els.roundSummaryStreak.textContent = String(state.roundBestStreak);
 
+  if (els.roundShareGrid) {
+    const squares = state.roundResults.map((ok) => (ok ? '🟩' : '🟥')).join('');
+    els.roundShareGrid.textContent = squares;
+    els.roundShareGrid.hidden = !squares;
+  }
+  if (els.shareResultBtn) {
+    els.shareResultBtn.textContent = 'Share Result';
+  }
+
   if (extendedDaily) {
     showDailyStreakCelebration(state.dailyStreak);
   } else {
@@ -942,11 +967,27 @@ function showRoundComplete() {
   }
 }
 
+function getDailyNumber() {
+  const now = new Date();
+  const utcToday = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  const epoch = Date.UTC(2026, 11, 20);
+  return Math.max(1, Math.floor((utcToday - epoch) / 86400000) + 1);
+}
+
+function buildShareText() {
+  const grid = state.roundResults.map((ok) => (ok ? '🟩' : '🟥')).join('');
+  const label = state.roundWasDaily ? `FourX Daily #${getDailyNumber()}` : 'FourX Endless';
+  const streakPart = state.dailyStreak > 0 ? ` · ${state.dailyStreak}d streak` : '';
+  return `${label} · ${state.roundCorrect}/${ROUND_SIZE}${streakPart}\n${grid}\nhttps://www.sohamxyz.com/fourx/`;
+}
+
 function startNextRound() {
   state.roundCount = 0;
   state.roundCorrect = 0;
   state.roundXp = 0;
   state.roundBestStreak = 0;
+  state.roundResults = [];
+  state.roundWasDaily = false;
   renderRoundProgress();
   renderQuestion({ animateSlide: true });
 }
@@ -1100,9 +1141,30 @@ function initEvents() {
   });
 
   els.nextBtn.addEventListener('click', advanceAfterQuestion);
+  if (els.shareResultBtn) {
+    els.shareResultBtn.addEventListener('click', async () => {
+      const text = buildShareText();
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      els.shareResultBtn.textContent = 'Copied!';
+      setTimeout(() => {
+        if (els.shareResultBtn) els.shareResultBtn.textContent = 'Share Result';
+      }, 2000);
+    });
+  }
+
   els.startNextRoundBtn.addEventListener('click', startNextRound);
 
   els.resetStatsBtn.addEventListener('click', () => {
+    state.roundResults = [];
     state.streak = 0;
     state.bestStreak = 0;
     state.dailyStreak = 0;

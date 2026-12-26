@@ -115,8 +115,8 @@ async function fetchPokemonById(id) {
   }
 }
 
-function randomPokemonId() {
-  return Math.floor(Math.random() * MAX_POKEMON_ID) + 1;
+function randomPokemonId(rng = Math.random) {
+  return Math.floor(rng() * MAX_POKEMON_ID) + 1;
 }
 
 function preloadSprite(url) {
@@ -154,29 +154,32 @@ export function prefetchPokemon(targetCount = PREFETCH_SIZE) {
  * @param {(pokemon: {id: number, name: string, types: string[], sprite: string}) => boolean} [predicate]
  * @returns {Promise<{id: number, name: string, types: string[], sprite: string}>}
  */
-export async function fetchRandomPokemon(predicate = null) {
-  if (predicate) {
-    const idx = prefetchQueue.findIndex(predicate);
-    if (idx !== -1) {
-      const [match] = prefetchQueue.splice(idx, 1);
+export async function fetchRandomPokemon(predicate = null, rng = Math.random) {
+  const isSeeded = rng !== Math.random;
+  if (!isSeeded) {
+    if (predicate) {
+      const idx = prefetchQueue.findIndex(predicate);
+      if (idx !== -1) {
+        const [match] = prefetchQueue.splice(idx, 1);
+        prefetchPokemon();
+        return match;
+      }
+    } else if (prefetchQueue.length > 0) {
+      const next = prefetchQueue.shift();
       prefetchPokemon();
-      return match;
+      return next;
     }
-  } else if (prefetchQueue.length > 0) {
-    const next = prefetchQueue.shift();
-    prefetchPokemon();
-    return next;
   }
 
-  const maxAttempts = predicate ? 4 : 1;
+  const maxAttempts = predicate ? (isSeeded ? 8 : 4) : 1;
   for (let i = 0; i < maxAttempts; i += 1) {
     try {
-      const candidate = await fetchPokemonById(randomPokemonId());
+      const candidate = await fetchPokemonById(randomPokemonId(rng));
       if (!predicate || predicate(candidate)) {
-        prefetchPokemon();
+        if (!isSeeded) prefetchPokemon();
         return candidate;
       }
-      if (prefetchQueue.length < PREFETCH_SIZE) {
+      if (!isSeeded && prefetchQueue.length < PREFETCH_SIZE) {
         prefetchQueue.push(candidate);
       }
     } catch {
@@ -184,10 +187,10 @@ export async function fetchRandomPokemon(predicate = null) {
     }
   }
 
-  prefetchPokemon();
+  if (!isSeeded) prefetchPokemon();
   const pool = predicate ? POKEMON.filter(predicate) : POKEMON;
   const fallbackPool = pool.length > 0 ? pool : POKEMON;
-  const chosen = fallbackPool[Math.floor(Math.random() * fallbackPool.length)];
+  const chosen = fallbackPool[Math.floor(rng() * fallbackPool.length)];
   return { ...chosen, stats: chosen.stats || { ...DEFAULT_STATS } };
 }
 
